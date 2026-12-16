@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>관리 · 부스터즈에게 물었습니다</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css?v=20261216b">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css?v=20261216d">
 <style>body{padding:16px}main{max-width:980px;margin:0 auto;display:grid;gap:14px}h1{font-size:18px}h2{font-size:16px;margin-bottom:10px}.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font-size:14px;color:var(--muted)}.top b{color:var(--ink)}
 .btn.go{min-width:210px;font-size:20px;padding:16px 26px}.big{font-size:30px;font-weight:var(--semi);font-variant-numeric:tabular-nums}.ttl{font-size:17px;font-weight:var(--semi);margin:0 0 12px}.err{color:var(--red);font-weight:var(--semi);min-height:1.4em;font-size:14px;margin-top:8px}
 .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}.t{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--muted)}.t.got{background:#e9f0e6;border-color:#b9cdb9}.t div{display:flex;justify-content:space-between;align-items:center}.t b{font-size:16px;color:var(--ink)}.t select{width:100%;margin-top:7px;padding:6px;border:1px solid var(--line);border-radius:6px;background:#fffdf7}.t select:disabled{opacity:.6}.t .pt{margin-top:7px}.t .pt b{font-size:14px}.t .pt button{margin-left:4px;padding:2px 7px;border:1px solid var(--line);border-radius:6px;background:#fffdf7;font-size:12px}
@@ -9,9 +9,9 @@ dialog{margin:auto;width:min(1000px,94vw);max-height:92vh;border:0;border-radius
 <body><div class="cutbar" role="alert">서버와 연결이 끊겼습니다. 다시 연결하는 중입니다.</div>
 <main><h1>부스터즈에게 물었습니다 · 관리 화면</h1><div class="top" id="top"></div><section class="card" id="ctl"></section><section class="card" id="teams"></section><section class="card" id="list"></section></main>
 <dialog id="qr"><h2>조별 입장 QR</h2><p class="note">각 조의 입력자가 자기 조 QR을 찍으면 바로 들어옵니다. 다른 조 QR은 보이지 않게 나눠 주세요.</p><div id="qrs"></div><div class="row"><button class="btn" onclick="print()">인쇄</button><button class="btn" data-c="close">닫기</button></div></dialog>
-<script src="fx.js?v=20261216b"></script><script src="backend.js?v=20261216b"></script><script src="net.js?v=20261216b"></script>
+<script src="fx.js?v=20261216d"></script><script src="backend.js?v=20261216d"></script><script src="net.js?v=20261216d"></script>
 <script>
-const KEY=decodeURIComponent(location.hash.slice(1)),flow=q=>['ready','question','talk','answer','teams','reveal','score'].concat(q.rank?['rank']:[]),VER=2,NAME={ready:'대기',question:'질문 공개',talk:'조별 이야기',answer:'답 제출',teams:'조별 답 공개',reveal:'정답 공개',score:'점수',rank:'순위'};
+const KEY=decodeURIComponent(location.hash.slice(1)),flow=q=>['ready','question','answer','teams','reveal','score'].concat(q.rank?['rank']:[]),VER=2,NAME={ready:'대기',question:'질문 공개',answer:'이야기하며 답 제출',teams:'조별 답 공개',reveal:'정답 공개',score:'점수',rank:'순위'};
 const SHOW={duel:6600,rank:5200,pick:5200}; // 정답 연출이 끝나고 휴대폰에 결과가 뜨기까지(밀리초)
 let M=null,busy=false,msg='',html={},moved=0;
 const left=()=>Math.max(0,((M?.state?.endsAt||0)-Net.now())/1000),pub=({secret,...q})=>q,
@@ -21,7 +21,7 @@ const fresh=qi=>({ver:VER,run:Date.now(),qi,n:M.questions.length,q:seen(qi,'read
 const base=qi=>[...Array(N).keys()].map(t=>Object.entries(M.priv.res||{}).reduce((a,[k,r])=>a+(+k===qi?0:r[t]),M.priv.adj?.[t]||0));
 async function send(body){if(busy)return;busy=true;msg='';draw();const r=await Net.post('/admin',{key:KEY,rev:M.rev,...body},1);busy=false;moved=Date.now();if(r.error&&r.status!==409)msg=r.error;draw()}
 const push=(o,x={})=>send({op:'state',state:{...M.state,skip:false,at:Net.now(),...o},...x});
-function go(step){const q=M.questions[M.state.qi],sec={talk:q.talk,answer:q.answer}[step]||0,o={step,q:seen(M.state.qi,step),open:0,total:sec,endsAt:sec?Net.now()+sec*1000:0};
+function go(step){const q=M.questions[M.state.qi],sec=step==='answer'?q.time||60:0,o={step,q:seen(M.state.qi,step),open:0,total:sec,endsAt:sec?Net.now()+sec*1000:0};
   if(['teams','reveal'].includes(step))o.teams=picks();
   if(['score','rank'].includes(step)){o.open=1;return push(o)}
   Object.assign(o,{result:step==='reveal'?result(q,0):null,res:null,bonus:null});
@@ -56,7 +56,7 @@ function draw(){if(!M)return;const S=M.state;if(!S)return;const Q=M.questions[S.
   put('ctl',`<p class="ttl">${S.qi+1}번 문제 [${Q.kind}] ${esc(Q.title)}</p><div class="steps">${F.map(x=>`<span class="${x===S.step?'now':''}">${NAME[x]}</span>`).join('')}</div><div class="ctl"><button class="btn go" data-c="next" ${last||busy?'disabled':''}>${lab}</button><button class="btn" data-c="prev" ${i&&!busy?'':'disabled'}>이전 단계</button>${S.endsAt?`<button class="btn" data-c="plus" ${busy?'disabled':''}>10초 더</button><span class="big"><span data-t></span>초</span>`:''}</div><p class="err" role="alert">${msg||(S.step==='ready'&&done(S.qi)?'이미 진행한 문제입니다. 질문을 공개하면 이전 답과 점수를 지우고 다시 진행합니다.':'')}</p><div class="row"><button class="mini btn" data-c="again">이 문제 처음부터(답 지움)</button>${S.step==='answer'?'<button class="mini btn" data-c="fill">연습: 안 낸 조 답 채우기</button>':''}</div>`);
   const can=['answer','teams'].includes(S.step)||S.step==='reveal'&&!S.open;
   put('teams',`<h2>조별 답 ${got} / ${N} <button class="mini btn" data-c="qr" style="margin-left:8px">조별 입장 QR</button></h2><div class="tg">${M.codes.map((c,t)=>{const a=M.ans[t+1];return `<div class="t ${a?'got':''}"><div><b>${t+1}조</b><span class="on ${M.on.includes(t+1)?'y':''}">코드 ${c}</span></div><select data-team="${t+1}" aria-label="${t+1}조 답" ${can?'':'disabled'}><option value="">${can?'미제출(대신 입력)':'미제출'}</option>${Q.opts.map((o,j)=>`<option value="${j}" ${a?.v===j?'selected':''}>${esc(o)}</option>`).join('')}</select><div class="pt"><span>합계 <b>${S.base[t]+(S.res?.[t]||0)}</b>점${M.priv.adj?.[t]?` (직접 ${M.priv.adj[t]>0?'+':''}${M.priv.adj[t]})`:''}</span><span><button data-a="${t},-5" aria-label="${t+1}조 5점 빼기">−5</button><button data-a="${t},5" aria-label="${t+1}조 5점 더하기">+5</button></span></div></div>`}).join('')}</div>`);
-  put('list',`<h2>문제 순서 (누르면 그 문제로 이동)</h2><div class="qlist">${M.questions.map((x,j)=>`<button data-q="${j}" class="${j===S.qi?'now':''}">${j+1}. [${x.kind}] ${esc(x.title)}${done(j)?' · 진행함':''}</button>`).join('')}</div><div class="row"><button class="mini btn" data-c="reset">전체 초기화(모든 답과 점수 지움)</button></div>`);
+  put('list',`<h2>문제 순서 (누르면 그 문제로 이동)</h2><div class="qlist">${M.questions.map((x,j)=>`<button data-q="${j}" class="${j===S.qi?'now':''}">${j+1}. [${x.kind}] ${esc(x.title)} · ${x.time||60}초${done(j)?' · 진행함':''}</button>`).join('')}</div><div class="row"><button class="mini btn" data-c="reset">전체 초기화(모든 답과 점수 지움)</button></div>`);
   const v=Math.ceil(left());document.querySelectorAll('[data-t]').forEach(e=>e.textContent=v)}
 async function answer(team,v){const r=await Net.post('/admin',{key:KEY,op:'answer',team,v});msg=r.error||'';if(!r.error&&['teams','reveal'].includes(M.state.step)){M.ans={...M.ans};v==null?delete M.ans[team]:M.ans[team]={v};await push({teams:picks(),at:M.state.at})}draw()}
 function fill(){const run=M.state.run;for(let t=1;t<=N;t++)if(!M.ans[t])setTimeout(()=>{if(M.state.run===run&&M.state.step==='answer'&&left()>0&&!M.ans[t])answer(t,Math.floor(Math.random()*M.questions[M.state.qi].opts.length))},300+Math.random()*Math.min(7000,left()*800))}
@@ -76,7 +76,7 @@ function qr(){const base=new URL('./',location.href).href.split('?')[0],put=()=>
 document.onchange=e=>{const t=+e.target.dataset.team;if(t){const v=e.target.value;e.target.blur();answer(t,v===''?null:+v)}};
 document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown'].includes(e.key)&&!/SELECT|INPUT/.test(e.target.tagName)){e.preventDefault();if(!e.repeat)next()}});
 // 시간이 끝나면 다음 단계로. 답 제출은 늦게 도착하는 답을 1초 기다린 뒤 마감한다
-setInterval(()=>{const S=M?.state;if(S&&S.endsAt&&!busy){const over=Net.now()-S.endsAt;if(S.step==='talk'&&over>0||S.step==='answer'&&over>1000)next()}draw()},200);
+setInterval(()=>{const S=M?.state;if(S&&S.endsAt&&!busy){const over=Net.now()-S.endsAt;if(S.step==='answer'&&over>1000)next()}draw()},200);
 if(!KEY)$('ctl').innerHTML='<p>관리 주소가 아닙니다. 시작할 때 열린 관리 화면 주소를 그대로 써 주세요.</p>';
 else Net.connect('admin',KEY,m=>{const first=!M;M=m;if(m.state?.ver!==VER)reset();draw();if(first&&FEW)qr()});
 </script></body></html>
