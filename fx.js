@@ -15,7 +15,7 @@ const corner=(flip='')=>`<div class="edge corner ${flip}"></div>`;
 const hang=(ans,old)=>{const now=performance.now()/1000;return `<svg class="hang" viewBox="0 0 1920 1080" role="img" aria-label="${ans.filter(a=>a!=null).length}개 조가 답을 제출했습니다">${ans.map((a,t)=>{const x=190+t*110,y=t%2?412:270,on=a!=null,e=y-64;
   return `<g class="sw" style="transform-origin:${x}px 40px;animation-delay:${-(now%5.2+t*.43).toFixed(2)}s"><path class="st" d="M${x},46L${x},${e}"/><g class="${on?'on':''} ${on&&!old.has(t)?'pop':''}">${fruit(x,y,62,on?'on':'')}<path class="cap" d="M${x-13},${e+2}Q${x-5},${e-8} ${x},${e-9}Q${x+5},${e-8} ${x+13},${e+2}Q${x},${e+9} ${x-13},${e+2}Z"/><text x="${x-1}" y="${y+22}">${t+1}</text></g></g>`}).join('')}</svg>`};
 // 줄이 바뀔 때 앞뒤로 붙어 다녀야 하는 말
-const keep=t=>t.replace(/ 수 있/g,'\u00a0수\u00a0있').replace(/ 중 /g,'\u00a0중 ').replace(/ (있는|없는) /g,'\u00a0$1\u00a0').replace(/(무슨|어떤|가장|더) /g,'$1\u00a0');
+const keep=(t='')=>t.replace(/ 수 있/g,'\u00a0수\u00a0있').replace(/ 중 /g,'\u00a0중 ').replace(/ (있는|없는) /g,'\u00a0$1\u00a0').replace(/(무슨|어떤|가장|더) /g,'$1\u00a0');
 const chip=(n,c='')=>`<span class="b ${c}">${n}</span>`;
 /* ── 무대 연출: GSAP 타임라인과 canvas-confetti ──
    화면의 기본 모습은 항상 '연출이 끝난 상태'다. 새 단계에 들어올 때만 처음 상태로 돌렸다가 재생한다. */
@@ -45,11 +45,11 @@ function choreo(kind,q){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset();if(!
     if(c.length)t.from(c,{y:-170,scale:.3,opacity:0,rotation:-140,duration:.75,ease:'bounce.out',stagger:.1},z+.5)})}
   if(kind==='key'){ // 맞혀야 할 답: 조명이 모이고, 숫자가 돌다가, 판이 열리며 터진다
     // 두 순위를 함께 열 때(duo)는 숫자 대신 남은 두 답이 서로 자리를 바꾸다가 동시에 열린다
-    const r=stg('.rw.key')[0],J=stg('.rw.just'),two=J.find(e=>e!==r),cv=stg('.rw.just .cv'),sl=stg('.rw.just .cv u'),sp=stg('.rw.just .cv em'),no=stg('.rw.just .cv b'),nm=J.map(e=>e.querySelector('.a').textContent),bar=r.querySelector('.bar'),p=r.querySelector('.p'),n=+p.dataset.n,a=split(r.querySelector('.a')),c=r.querySelectorAll('.ch .b'),o=at(r),box=stg('.box')[0],spin={k:0};let last=-1;if(two)o.y=(o.y+at(two).y)/2;
+    const r=stg('.rw.key')[0],J=stg('.rw.just'),rest=J.filter(e=>e!==r),two=rest.length,cv=stg('.rw.just .cv'),sl=stg('.rw.just .cv u'),sp=stg('.rw.just .cv em'),no=stg('.rw.just .cv b'),nm=J.map(e=>e.querySelector('.a').textContent),bar=r.querySelector('.bar'),p=r.querySelector('.p'),n=+p.dataset.n,a=split(r.querySelector('.a')),c=r.querySelectorAll('.ch .b'),o=at(r),box=stg('.box')[0],spin={k:0};let last=-1;if(two)o.y=J.reduce((a,e)=>a+at(e).y,0)/J.length;
     gsap.set(J,{zIndex:5});gsap.set(stg('.spot'),{'--cx':'960px','--cy':'540px','--rx':'2200px','--ry':'1500px'});
     spotTo(t,{x:o.x,y:o.y,rx:1080,ry:two?330:250},{duration:.8},0)
      .to(box,{scale:1.07,transformOrigin:`50% ${o.y-126}px`,duration:2.1,ease:'power2.in'},0)
-     .to(spin,{k:26,duration:2.05,ease:'power2.out',onUpdate(){const v=Math.floor(spin.k);if(v!==last){last=v;if(two)sp.forEach((e,i)=>e.textContent=nm[v%2?1-i:i]);else sp[0].textContent=10+Math.floor(Math.random()*80)+'%';gsap.fromTo(sp,{yPercent:-34,opacity:.35},{yPercent:0,opacity:1,duration:.1})}}},.1)
+     .to(spin,{k:26,duration:2.05,ease:'power2.out',onUpdate(){const v=Math.floor(spin.k);if(v!==last){last=v;if(two)sp.forEach((e,i)=>e.textContent=nm[(v+i)%nm.length]);else sp[0].textContent=10+Math.floor(Math.random()*80)+'%';gsap.fromTo(sp,{yPercent:-34,opacity:.35},{yPercent:0,opacity:1,duration:.1})}}},.1)
      .to(J,{keyframes:{x:[0,-5,6,-7,8,-9,9,0]},duration:.5,ease:'none'},1.62)
      .addLabel('hit',2.15).to([...no,...sp],{scale:2.4,opacity:0,duration:.28,ease:'power3.in',stagger:.03},'hit-=.2')
      .to(sl,{rotationY:100,transformPerspective:800,opacity:0,duration:.5,ease:'power3.in',stagger:{each:.028,from:'center'}},'hit-=.12').set(cv,{display:'none'},'hit+=.75')
@@ -61,8 +61,8 @@ function choreo(kind,q){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset();if(!
      .add(num(p,0,n,'%',{duration:1.15,ease:'power4.out'}),'hit+=.3').from(p,{scale:2.1,opacity:0,transformOrigin:'100% 50%',duration:.7,ease:'expo.out'},'hit+=.3')
      .from(c,{scale:0,y:120,duration:.6,ease:'back.out(2.6)',stagger:{each:.11,onStart(){const z=at(this.targets()[0]);ring(z.x,z.y,'#f8f3e7',.7)}}},'hit+=.95')
      .call(()=>{burst(o.x,-30,60,{angle:270,v:30,spread:170,gravity:.8})},null,'hit+=.9');
-    if(two){const p2=two.querySelector('.p'),c2=two.querySelectorAll('.ch .b');t.from(two.querySelector('.bar'),{scaleX:0,duration:.9,ease:'expo.out'},'hit+=.12').from(split(two.querySelector('.a')),{yPercent:120,opacity:0,duration:.5,ease:'back.out(2)',stagger:.035},'hit+=.22')
-     .add(num(p2,0,+p2.dataset.n,'%',{duration:1.15,ease:'power4.out'}),'hit+=.3');if(c2.length)t.from(c2,{y:-120,scale:.3,opacity:0,duration:.6,ease:'bounce.out',stagger:.07},'hit+=.95')}}
+    rest.forEach(two=>{const p2=two.querySelector('.p'),c2=two.querySelectorAll('.ch .b');t.from(two.querySelector('.bar'),{scaleX:0,duration:.9,ease:'expo.out'},'hit+=.12').from(split(two.querySelector('.a')),{yPercent:120,opacity:0,duration:.5,ease:'back.out(2)',stagger:.035},'hit+=.22')
+     .add(num(p2,0,+p2.dataset.n,'%',{duration:1.15,ease:'power4.out'}),'hit+=.3');if(c2.length)t.from(c2,{y:-120,scale:.3,opacity:0,duration:.6,ease:'bounce.out',stagger:.07},'hit+=.95')})}
   if(kind==='duel'){ // 5:5: 경계가 밀고 당기다 한쪽으로 쏠린다. 숫자는 경계를 그대로 따라간다
     const s=stg('.sd'),P=s.map(e=>e.querySelector('.p')),N=P.map(e=>+e.dataset.n),fin=parseFloat(s[0].style.getPropertyValue('--w')),w=s.findIndex(e=>e.classList.contains('win')),W=s[w],L=s[1-w],v={x:50},box=stg('.box')[0],ch=stg('.picks .b'),o={};
     const look=s.map(e=>{const c=getComputedStyle(e);return{backgroundColor:c.backgroundColor,color:c.color}}),put=()=>{s[0].style.width=`calc(${v.x}% - 6px)`;s[1].style.width=`calc(${100-v.x}% - 6px)`;P[0].textContent=Math.round(v.x)+'%';P[1].textContent=100-Math.round(v.x)+'%'};

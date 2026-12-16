@@ -12,7 +12,7 @@ const Net=(()=>{let es,args,last=0,off=null,gone=false,seq=0,done=0,prev='';
     const r=await fetch(LOCAL?path:`${SB.url}/rest/v1/rpc/quiz_${path.slice(1)}`,{method:'POST',signal:AbortSignal.timeout(4000),
       headers:{'Content-Type':'application/json',...(LOCAL?{}:{apikey:SB.key})},body:JSON.stringify(LOCAL?body:{d:body})});
     if(!LOCAL&&!r.ok)throw Error(r.status);const j=await r.json();return r.ok?j:{...j,status:r.status}}
-  async function pull(){if(!args)return;const n=++seq;try{const m=await call('/view',{role:args.role,key:args.key});if(!m.error)take(m,n)}catch{}}
+  async function pull(){if(!args)return;const n=++seq;let m;try{m=await call('/view',{role:args.role,key:args.key})}catch{return}if(!m.error)take(m,n)} // 화면 오류까지 삼키지 않게 통신만 감싼다
   function open(){last=Date.now();
     if(!LOCAL){pull();return}
     es?.close();es=new EventSource(`/events?role=${args.role}&key=${encodeURIComponent(args.key||'')}`);
@@ -25,6 +25,7 @@ const Net=(()=>{let es,args,last=0,off=null,gone=false,seq=0,done=0,prev='';
   // 8초 동안 소식이 없으면 끊긴 것으로 보고, 잠들었던 휴대폰이 깨어나면 바로 다시 확인한다
   setInterval(()=>{if(args&&Date.now()-last>8000){link(false);if(LOCAL)open()}},1000);
   document.addEventListener('visibilitychange',()=>{if(args&&!document.hidden&&(!LOCAL||gone||Date.now()-last>4000))open()});
-  async function post(path,body,tries=3){for(let i=1;;i++){const n=++seq;try{const r=await call(path,body);if(r.view)take(r.view,n);return r}
-    catch{if(i>=tries)return{error:'연결이 끊겨 보내지 못했습니다',status:0};await new Promise(r=>setTimeout(r,400*i))}}}
+  async function post(path,body,tries=3){for(let i=1;;i++){const n=++seq;let r;try{r=await call(path,body)}
+    catch{if(i>=tries)return{error:'연결이 끊겨 보내지 못했습니다',status:0};await new Promise(r=>setTimeout(r,400*i));continue}
+    if(r.view)take(r.view,n);return r}}
   return{connect(role,key,data){args={role,key,data};prev='';open();listen(role)},stop(){es?.close();args=null},post,now:()=>Date.now()+(off||0)}})();

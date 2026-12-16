@@ -1,11 +1,15 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>부스터즈에게 물었습니다</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css?v=20261216b">
 <style>.phone{max-width:none;height:100dvh;border:0;border-radius:0}.pb,.ph{width:100%;max-width:480px;margin:0 auto}@media(min-width:600px){.phone{max-width:420px;height:min(100dvh,820px);margin:0 auto}body{display:grid;place-items:center}}
 .pb .btn{touch-action:manipulation}.pb input.code{text-align:center;font-size:34px;letter-spacing:.12em;padding-left:.12em}.err{color:var(--red)!important;font-weight:var(--semi);min-height:1.5em}
+.pb .opts.seven{gap:8px}.pb .opts.seven .opt{padding:7px 16px;font-size:19px}
+/* 주소창이 보이는 휴대폰처럼 세로가 짧으면 보기를 촘촘하게, 아주 짧으면 두 줄로 놓아 제출 버튼이 잘리지 않게 한다 */
+@media(max-height:720px){.pb .err{min-height:0}.pb .opts.seven{gap:6px}.pb .opts.seven .opt{padding:3px 16px;font-size:18px}.pb .btn.go{padding-top:12px;padding-bottom:12px}}
+@media(max-height:600px){.pb h2{font-size:21px}.pb .opts.five{display:grid;grid-template-columns:1fr 1fr;gap:6px}.pb .opts.five .opt{padding:6px 9px;font-size:15px;line-height:1.2}}
 .cutbar{display:none;position:absolute;left:38px;right:38px;top:12px;z-index:2;padding:6px;border-radius:99px;background:var(--ink);color:var(--cream);font-size:14px;text-align:center}body.cut .cutbar{display:block}</style></head>
 <body><main class="phone"><div class="cutbar" role="status">다시 연결하는 중입니다</div><div class="ph" id="ph"></div><div class="pb" id="pb"></div></main>
-<script src="fx.js"></script><script src="backend.js"></script><script src="net.js"></script>
+<script src="fx.js?v=20261216b"></script><script src="backend.js?v=20261216b"></script><script src="net.js?v=20261216b"></script>
 <script>
 let M=null,code='',pick=null,msg='',busy=false,again=false,mark='',was='';
 try{code=localStorage.quizCode||''}catch{}
@@ -13,19 +17,22 @@ try{code=localStorage.quizCode||''}catch{}
 if(location.hash.length>1){code=location.hash.slice(1);history.replaceState(null,'',location.pathname)}
 const keepCode=c=>{code=c;try{c?localStorage.quizCode=c:localStorage.removeItem('quizCode')}catch{}};
 const left=()=>Math.max(0,((M?.state?.endsAt||0)-Net.now())/1000);
+const shown=S=>S?.res&&(['score','rank'].includes(S.step)||S.step==='reveal'&&Net.now()>=S.showAt);
 function html(){if(!M)return code&&!msg?'<h2>들어가는 중입니다</h2>':`<div class="fill"></div><div class="hi">Merry<br>Christmas,<br>Voosters</div><p style="margin-top:16px">우리 조 QR을 찍거나, 입장 코드 여덟 자리를 적어 주세요.</p><div class="fill"></div><input class="code" id="code" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="8" placeholder="00000000" aria-label="입장 코드"><p class="err" role="alert">${msg}</p><button class="btn go" data-p="join">들어가기</button>`;
   const S=M.state;if(!S)return'<h2>곧 시작합니다</h2><p>무대 스크린을 봐 주세요.</p>';
   const q=S.q,s=S.step,mine=M.mine?.v,has=mine!=null,my=`<p>우리 조의 답</p><h2 style="margin-top:4px">${has?esc(q.opts?.[mine]??''):'제출하지 않았습니다'}</h2>`;
   if(s==='talk')return'<div class="fill"></div><div class="res calm" style="padding:28px 14px;font-size:25px;line-height:1.35;letter-spacing:-.03em">지금은<br>이야기하는<br>시간입니다</div><p style="margin-top:20px">휴대폰은 잠시 내려놓고 조원들과 이야기해 주세요. 곧 입력 칸이 열립니다.</p><div class="fill"></div>';
   if(s==='answer'&&left()>0){if(has&&!again)return`<div class="res calm" style="padding:16px">제출했습니다</div><div style="margin-top:22px">${my}</div><div class="fill"></div><button class="btn" data-p="redo">마감 전에 고치기</button>`;
-    return`<h2>${keep(q.title)}</h2><p class="left">남은 시간 <b data-t></b>초</p><div class="fill"></div><div class="opts">${q.opts.map((o,i)=>`<button class="btn opt ${pick===i?'sel':''}" data-o="${i}">${esc(o)}</button>`).join('')}</div><div class="fill"></div><p class="err" role="alert">${msg}</p><button class="btn go" data-p="send" ${pick==null||busy?'disabled':''}>${busy?'보내는 중':'제출하기'}</button>`}
+    return`<h2>${keep(q.title)}</h2><p class="left">남은 시간 <b data-t></b>초</p><div class="fill"></div><div class="opts ${q.opts.length>4?'five':''} ${q.opts.length>5?'seven':''}">${q.opts.map((o,i)=>`<button class="btn opt ${pick===i?'sel':''}" data-o="${i}">${esc(o)}</button>`).join('')}</div><div class="fill"></div><p class="err" role="alert">${msg}</p><button class="btn go" data-p="send" ${pick==null||busy?'disabled':''}>${busy?'보내는 중':'제출하기'}</button>`}
   if(s==='answer')return`<div class="res calm" style="padding:16px">시간이 끝났습니다</div><div style="margin-top:22px">${my}</div>`;
-  if(S.res&&(s==='score'||s==='reveal'&&Net.now()>=S.showAt)){const p=S.res[M.team-1],w=S.result.win;return`<div class="res ${p?'got':''}">${has&&mine===w?'정답입니다!':has?'아쉽습니다':'답을 내지 않았습니다'}<b class="num">+${p}</b>합계 ${S.base[M.team-1]+p}점</div><div class="kv"><div>우리 조의 답<b>${has?esc(q.opts[mine]):'미제출'}</b></div><div>정답<b>${esc(q.opts[w])} (${S.result.pct[w]}%)</b></div></div>`}
+  if(s==='rank'){const T=S.res.map((r,t)=>S.base[t]+r),v=T[M.team-1],r=1+T.filter(x=>x>v).length;return`<div class="fill"></div><div class="res ${r===1?'got':'calm'}">우리 조 순위<b>${r}등</b>${v}점</div><div class="fill"></div>`}
+  if(shown(S)){const p=S.res[M.team-1],R=S.result,hit=R.board?R.board.filter(b=>b.hit).map(b=>[b.i,b.pct]):R.pct.map((v,i)=>[i,v]).filter(([i])=>R.hit[i]),my=R.board?.find(b=>b.i===mine),ok=hit.some(([i])=>i===mine),rank=q.type==='rank';
+    return`<div class="res ${p?'got':''}">${!has?'답을 내지 않았습니다':rank&&my?`${my.r}등 답입니다${ok?'!':''}`:ok?'정답입니다!':'아쉽습니다'}<b class="num">+${p}</b>합계 ${S.base[M.team-1]+p}점${S.bonus?.includes(M.team)?'<br>보너스 포함':''}</div><div class="kv"><div>우리 조의 답<b>${has?esc(q.opts[mine]):'미제출'}</b></div><div>${rank?'1등 답':q.target?q.target+'등 답':'정답'}<b>${hit.map(([i,v])=>`${esc(q.opts[i])} (${v}%)`).join(', ')}</b></div></div>`}
   if(s==='teams'||s==='reveal')return my+'<p style="margin-top:14px">무대 스크린을 봐 주세요.</p>';
   return'<h2>무대 스크린을 봐 주세요</h2>'}
 function draw(){const S=M?.state,k=S?[S.run,S.qi,S.step].join():'';if(k!==mark){mark=k;pick=null;msg='';again=false;busy=false}
-  const shown=S?.res&&(S.step==='score'||Net.now()>=S.showAt),b=html();
-  $('ph').innerHTML=`<span>${M?M.team+'조 입력자':'부스터즈에게 물었습니다'}</span><span>${S?S.base[M.team-1]+(shown?S.res[M.team-1]:0)+'점':''}</span>`;
+  const b=html();
+  $('ph').innerHTML=`<span>${M?M.team+'조 입력자':'부스터즈에게 물었습니다'}</span><span>${S?S.base[M.team-1]+(shown(S)?S.res[M.team-1]:0)+'점':''}</span>`;
   if(b!==was){was=b;$('pb').innerHTML=b} // 같은 내용이면 다시 그리지 않아 누르던 버튼이 사라지지 않는다
   const v=Math.ceil(left());document.querySelectorAll('[data-t]').forEach(e=>e.textContent=v)}
 async function join(c){const r=await Net.post('/join',{code:c});if(r.error){if(r.status===403)keepCode('');else if(code)return setTimeout(()=>join(c),2000);msg=r.error;return draw()}
