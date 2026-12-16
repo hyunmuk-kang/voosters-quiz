@@ -78,7 +78,7 @@ const troupe=()=>{const S={};let n=0;return{tick(){n++},draw(id,g,x,y,k,d,o,dt){
   const q={...o,hat:s.hat,hup:s.hup};for(const p in SOFT)q[p]=s[p];q.up=s.up+(o.bob||0);elf(g,x,y,k,d,q);return q}}};
 const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now_='ready',id='',qi=0;const sp={},glow=[],R=(a,b)=>a+Math.random()*(b-a),rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],to=(a,b,r)=>a+(b-a)*Math.min(1,fdt*r),ease=u=>{u=mid(0,1,u);return u*u*(3-2*u)};
   // 단계별 구성: 옆 장식, 큰 장식, 전구 줄, 아래에서 노는 줄, 글 둘레를 도는 줄, 빠르기
-  const M={ready:[1,1,1,1,0,1],question:[0,0,1,0,1,1],answer:[0,0,1,1,0,.9],teams:[1,0,1,1,0,.85],reveal:[1,0,1,1,0,.95],score:[1,0,1,1,0,1.1],rank:[1,0,1,1,0,1.2],final:[1,0,1,1,0,1.6],wall:[0,0,1,1,0,.8]};
+  const M={ready:[1,1,1,1,0,1],question:[0,0,1,0,1,1],talk:[0,0,1,1,0,.9],answer:[0,0,1,1,0,.9],teams:[1,0,1,1,0,.85],reveal:[1,0,1,1,0,.95],score:[1,0,1,1,0,1.1],rank:[1,0,1,1,0,1.2],final:[1,0,1,1,0,1.6],wall:[0,0,1,1,0,.8]};
   const w=[1,1,1,1,0],tw=[1,1,1,1,0],E=troupe(),cast=(name,x,y,k,d,o)=>E.draw(name,g,x,y,k,d,o,fdt);
   // 매달린 것: [x, 줄 길이, 크기, 그림(-1은 그네 타는 요정), 색, 시작 화면에만]. 요정 그네 아래에는 장식이 하나 더 달린다
   const hang=[[50,256,68,0,0],[102,72,.76,-1,2,0,6,4,224],[1862,290,68,5,3],[1818,94,.76,-1,4,0,3,0,204],[238,62,98,3,0,1],[338,44,60,2,4,1],[448,48,.7,-1,1,1],[1474,40,66,5,4,1],[1582,50,92,7,2,1],[1694,40,74,0,3,1]].map((a,i)=>({a,f:a[2]===68?.4:a[2]===.76?.75:1,an:0,v:0,ph:i*1.7,q:mid(3.2,8,900/(a[1]+110))}));
@@ -90,7 +90,7 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
   /* 바닥의 요정들. 왼쪽부터 선 차례가 바뀌지 않으므로 서로 겹치거나 밀치지 않는다.
      앞이 막히면 속도를 줄여 서고, 손을 흔든 뒤 천천히 돌아선다. 한 번 돌아서면 2.4초 안에는 다시 돌지 않는다 */
   const REST=2.4,crew=['roll','star','star','juggle','gift','walk','sneak','walk'].map((job,i)=>({job,i,c:(i*2+1)%5,sk:i%4,k:.8+.05*(i%3),o:(i*3)%8,p:(i+3)%5,sp:job==='sneak'?34:R(48,66),x:0,v:0,d:1,f:1,act:'go',t:1,cool:9,age:0,ph:0,gait:0,roll:0}));
-  let lay='',want='floor',holder=1,toss=1,party=0,held=1,fall=-1,wave=-1,chat=0,hurry=0,hush=0,phase='',roomy=true,prog=0;const live=()=>lay==='ready'?5:8,span=()=>lay==='ready'?[450,1470]:[-80,2000];
+  let lay='',want='floor',holder=1,toss=1,party=0,held=1,fall=-1,wave=-1,chat=0,hurry=0,hush=0,phase='',prog=0;const live=()=>lay==='ready'?5:8,span=()=>lay==='ready'?[450,1470]:[-80,2000];
   function setup(){lay=want;const n=live(),[a,b]=span();holder=1;toss=1;for(let i=0;i<n;i++){const m=crew[i];m.x=a+(i+.5)*(b-a)/n;m.d=m.f=i%3===2?-1:1;m.v=0;m.act='go';m.t=R(1.5,5);m.cool=R(1,4);m.say=null}crew[1].d=crew[1].f=crew[2].d=crew[2].f=-1;crew[2].x=crew[1].x+150}
   const act=(m,a,t)=>{m.act=a;m.t=t;m.age=0},turn=m=>{if(m.act==='turn'||m.cool<REST)return false;m.to=-m.d;act(m,'turn',9);return true};
   const busy=()=>party>0||fall>=0||wave>=0||!!prep;
@@ -142,7 +142,7 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
      for(const m of crew)if(!m.saw&&Math.abs(m.x-X)<190&&(m.act==='go'||m.act==='look')&&m.job!=='star'){m.saw=1;act(m,'wave',1.8)}},end(){crew.forEach(m=>m.saw=0)}}};
   function play(n){const G=GAG[n];if(!G||gag||G.ok&&!G.ok())return false;gag={n,t:0,s:{}};turnNo++;G.start(gag.s);return true}
   function gags(dt){if(gag){gag.t+=dt;if(gag.t>GAG[gag.n].len){GAG[gag.n].end?.();gag=null;rest=R(3.5,6)}return}rest-=dt;if(rest>0||busy()||hush>0)return;
-    if(now_==='ready')play(turnNo%2?'bulb':'tile')||play('bulb');else if(rode!==qi&&now_===['answer','teams','score'][qi%3]&&lay==='floor'&&w[3]>.9&&chat<.05&&(now_!=='answer'||roomy)){rode=qi;play('ride')}}
+    if(now_==='ready')play(turnNo%2?'bulb':'tile')||play('bulb');else if(rode!==qi&&now_===['teams','score'][qi%2]&&lay==='floor'&&w[3]>.9&&chat<.05){rode=qi;play('ride')}}
   function stop(){if(gag)GAG[gag.n].end?.();gag=null}
   // 바닥의 한 명을 그린다. 순서는 자세를 정하고, 물건을 손에 맞춰 얹는다
   function one(m,g0,T){const i=m.i,s=Math.sin(m.ph),walkUp=-(1-Math.cos(m.gait*s))*22*m.k,f=Math.sin(m.f*Math.PI/2),o={id:'crew'+i,c:m.c,sk:m.sk,run:m.ph,amp:m.gait,al:.55+s*m.gait*.9,ar:.55-s*m.gait*.9,bob:walkUp,blink:blink(T,i),lean:Math.abs(m.v)>90?.1:.03*Math.min(1,Math.abs(m.v)/40)};let spin=0;const a=m.age,d=f;
@@ -181,7 +181,7 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
           const D=x<960?1:-1;cast('hang'+x,0,F-2,s,D,{id:'hang'+x,c:p,sk:h.ph*3%4|0,al:2.3,ar:2.3,amp:.1,run:T*2,lean:D*mid(-.16,.16,h.v*.22),face:party>0?'wow':h.ph%2>1?'laugh':'smile',blink:blink(T,h.ph)})}
         else{g.beginPath();g.moveTo(0,0);g.lineTo(0,L);g.stroke();put(kk,p,0,L+s*.42,s,kk===1||kk===6?T*.4:0,kk===2?Math.cos(T*.9+h.ph)*.3+.7:1)}g.restore()}
       g.strokeStyle='#05190f';g.lineWidth=5;g.beginPath();for(let x=0;x<=1920;x+=24)g[x?'lineTo':'moveTo'](x,wire(x)+dy);g.stroke();
-      const n=Math.floor(beat*1.6);for(let i=0;i<bulbs.length;i++){const b=bulbs[i],y=wire(b.x)+dy,out=dead&&dead.i===i&&!dead.on&&(dead.t>.9||Math.sin((dead.t||0)*40)>0),on=!out&&(now_==='answer'?(i+.5)/bulbs.length<prog:(i+n)%3===0||dead?.i===i);if(on){g.globalAlpha=now_==='answer'?.6+.4*Math.sin(T*2.4-i*.5):1;g.drawImage(glow[b.c],b.x-75,y+20-75,150,150);g.globalAlpha=1}g.fillStyle='#05190f';g.fillRect(b.x-6,y-3,12,11);g.globalAlpha=on?1:out?1:.62;g.fillStyle=out?'#3c4f45':PAL[b.c];g.beginPath();g.ellipse(b.x,y+21,11.5,16,0,0,7);g.fill();g.globalAlpha=on?.95:.35;g.fillStyle=CREAM;g.beginPath();g.ellipse(b.x-4,y+16,2.6,5,.3,0,7);g.fill();g.globalAlpha=1}}
+      const n=Math.floor(beat*1.6);for(let i=0;i<bulbs.length;i++){const b=bulbs[i],y=wire(b.x)+dy,out=dead&&dead.i===i&&!dead.on&&(dead.t>.9||Math.sin((dead.t||0)*40)>0),on=!out&&(timed()?(i+.5)/bulbs.length<prog:(i+n)%3===0||dead?.i===i);if(on){g.globalAlpha=timed()?.6+.4*Math.sin(T*2.4-i*.5):1;g.drawImage(glow[b.c],b.x-75,y+20-75,150,150);g.globalAlpha=1}g.fillStyle='#05190f';g.fillRect(b.x-6,y-3,12,11);g.globalAlpha=on?1:out?1:.62;g.fillStyle=out?'#3c4f45':PAL[b.c];g.beginPath();g.ellipse(b.x,y+21,11.5,16,0,0,7);g.fill();g.globalAlpha=on?.95:.35;g.fillStyle=CREAM;g.beginPath();g.ellipse(b.x-4,y+16,2.6,5,.3,0,7);g.fill();g.globalAlpha=1}}
     if(w[3]>.01){const g0=G0+170*(1-w[3]);if(lay==='box')box(g0,T);else{const q={};for(let i=0;i<live();i++)q[i]=one(crew[i],g0,T);star_(q,g0,T)}}
     const B=Math.max(w[1],w[4]);if(B>.01)big(1066+330*(1-B),T);
     if(chat>.01)talk(G0+190*(1-chat),T);
@@ -203,7 +203,7 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
     if(id===68662){const c=[x,Y-92*k];g.fillStyle='rgba(106,200,255,.12)';g.beginPath();g.arc(...c,50*k,0,7);g.fill();g.strokeStyle=CREAM;g.lineWidth=7;g.stroke();g.lineCap='round';g.lineWidth=9;g.strokeStyle='rgba(255,246,227,.8)';g.beginPath();g.arc(...c,40*k,-2.7,-2.1);g.stroke();g.lineCap='butt';pic('p7',F[0]-22,F[1]-22,84,Math.sin(T*2)*.06)}
     if(id===34853){pic('p22',F[0]-12,F[1]-26,82,Math.sin(T*2.4)*.06);pic('p6',K[0]+10,K[1]-26,82,-Math.sin(T*2.4)*.06)}
     if(id===68815){pic('p16',x-2,Y-41*k,74,0);pic('p3',F[0]-6,F[1]-20,76,-.1);pic('p19',K[0]+14,K[1]-34,74,Math.sin(T*3)*.1)}}
-  // 답 제출의 앞부분: 둘씩 네 무리가 마주 보고 이야기한다. 주제 그림이 든 말풍선은 두 요정 사이에 뜨고, 말하는 쪽이 번갈아 바뀐다
+  // 이야기 나누기: 둘씩 네 무리가 마주 보고 이야기한다. 주제 그림이 든 말풍선은 두 요정 사이에 뜨고, 말하는 쪽이 번갈아 바뀐다
   const PAIR=[285,735,1185,1635],joy=Array(8).fill(0);
   function talk(g2,T){const L=PSET[id];PAIR.forEach((cx,p)=>{const t=T*.5+p*.37,n=Math.floor(t),u=t%1,who=(n+p)%2,glad=joy[p*2]>0||joy[p*2+1]>0||wave>=0;
       for(let j=0;j<2;j++){const i=p*2+j,x=cx+(j?124:-124),d=j?-1:1,on=j===who&&!glad,k=.9+.05*((i*2)%3),o={id:'talk'+i,c:(i*2+1)%5,sk:(i+p)%4,al:.5,ar:on?1.25+Math.sin(T*5)*.3:.55,lean:on?.05:.02,tilt:on?Math.sin(T*4)*.05:.05+.05*Math.sin(T*3+i),blink:blink(T,i),up:on?Math.abs(Math.sin(T*3.2))*4:0,face:on?'laugh':'smile'};
@@ -213,9 +213,9 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
       const q=glad?0:ease(u*7)*(1-ease((u-.9)*10));if(q<.02)return;const m=who?1:-1,Y=g2-104;g.save();g.translate(cx,Y);g.scale(q,q);g.lineJoin='round';g.lineWidth=9;g.strokeStyle=CREAM;g.fillStyle='#0b3325';
       g.beginPath();g.moveTo(m*38,6);g.lineTo(m*70,26);g.lineTo(m*28,30);g.fill();g.stroke();g.beginPath();g.ellipse(0,0,54,45,0,0,7);g.stroke();g.fill();g.beginPath();g.moveTo(m*36,6);g.lineTo(m*65,24);g.lineTo(m*27,28);g.fill();
       if(L)pic(L[(n+p)%L.length],0,0,62,Math.sin(T*3)*.08);else{g.fillStyle=CREAM;for(let j=-1;j<2;j++){g.beginPath();g.arc(j*18,0,5.5,0,7);g.fill()}}g.restore()})}
-  /* 남은 시간(초)과 전체 시간으로 답 제출 화면을 나눈다. 앞 절반은 이야기, 그 뒤는 바닥에서 놀며 환호, 10초부터는 서두른다.
-     전체 시간이 30초든 120초든 같은 규칙이고, 시간을 늘려도 이야기 장면으로 되돌아가지 않는다 */
-  function clock(t,total){const was=phase;if(now_!=='answer')phase='';else{prog=total>0?mid(0,1,1-t/total):1;phase=phase!=='play'&&t>Math.max(total/2,12)?'chat':'play';roomy=t>18}if(phase!==was){tw[3]=phase==='chat'?0:M[now_][3];if(phase==='play')rest=1.2}return phase!==was}
+  // 이야기 단계에서는 둘씩 이야기하고, 답 입력 단계에서는 바닥에서 놀며 환호한다. 전구는 지난 시간만큼 켜진다
+  const timed=()=>now_==='talk'||now_==='answer';
+  function clock(t,total){const was=phase;if(!timed())phase='';else{prog=total>0?mid(0,1,1-t/total):1;phase=now_==='talk'?'chat':'play'}if(phase!==was){tw[3]=phase==='chat'?0:M[now_][3];if(phase==='play')rest=1.2}return phase!==was}
   /* 5:5: 경계 바로 아래에서 네 명씩 큰 선물 상자를 서로 민다. 상자는 화면의 경계를 따라가되, 튀지 않게 빠르기에 한도를 둔다.
      결과가 나오면 이긴 쪽은 만세를 하고, 진 쪽은 주저앉아 숨을 고른 뒤 함께 박수를 친다 */
   function box(g0,T){const t=winT;for(let s=0;s<2;s++)for(let j=3;j>=0;j--){const D=s?-1:1,x=bx-D*(112+j*88)-D*14*off,o={id:'push'+s+j,c:(s*2+j*2+(s?3:0))%5,sk:(j+s)%4,al:1.35,ar:1.35,lean:.2,run:T*4.2+j*1.4,amp:.3,blink:blink(T,j+s*4),face:j===1?'wow':'smile'};
@@ -240,7 +240,7 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
     // q: {id, qi, duel}. 문제 주제(id)는 질문을 공개한 뒤에만 온다
     mode(s,q={}){const first=!BG.on;BG.on=1;stop();now_=s;id=q.id?setNo(q.id):'';qi=q.qi||0;want=s==='ready'?'ready':s==='reveal'&&q.duel?'box':'floor';const m=M[s]||M.ready;for(let i=0;i<5;i++)tw[i]=m[i];te=m[5];phase='';clock(q.left||0,q.total||0);rest=s==='ready'?3.5:s==='score'?7:2.5;hurryOn=false;tops=[];topT=0;fall=wave=-1;prep=null;if(s==='ready')rode=-1;win=-1;winT=0;bound=null;if(want==='box'&&lay!=='box')bx=960;crew.forEach(m=>{m.say=null;m.goal=null});
       if(first||!lay){setup();for(let i=0;i<5;i++)w[i]=tw[i]}if(still()&&cv){if(want!==lay)setup();for(let i=0;i<5;i++)w[i]=tw[i];fdt=0;chat=phase==='chat'?1:0;hurry=0;peek.u=0;paint()}else if(first)chat=phase==='chat'?1:0},
-    time(t,total){const c=clock(t,total);if(still()&&cv&&now_==='answer'){if(c){w[3]=tw[3];chat=phase==='chat'?1:0}fdt=0;paint()}},
+    time(t,total){const c=clock(t,total);if(still()&&cv&&timed()){if(c){w[3]=tw[3];chat=phase==='chat'?1:0}fdt=0;paint()}},
     pace(v){te=v},party(s=2.5){party=Math.max(party,s);hush=s+2.5},
     // 바람 한 줄기와 활기를 더한다. 세기는 쌓이되 한도가 있고, 방향은 늘 같다
     kick(p=1){up=Math.min(1.1,up+p*.5);gust=Math.min(.35,gust+p*.16)},

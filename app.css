@@ -64,13 +64,22 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .hang .st{fill:none;stroke:rgba(255,246,227,.6);stroke-width:3}.hang .cap{fill:var(--c2)}
 .ball .bd{fill:rgba(8,39,28,.75);stroke:rgba(255,246,227,.6);stroke-width:4}.ball .pt polyline{fill:none;stroke:rgba(255,246,227,.22);stroke-width:7}
 .ball.on .bd{fill:var(--k);stroke:var(--cream)}.ball.on .pt polyline{stroke:var(--cream)}
-.hang text{font-size:62px;font-weight:var(--bold);text-anchor:middle;letter-spacing:-.03em;fill:rgba(255,246,227,.75)}.ball.on text{fill:var(--kt)}
+.hang text{font-size:52px;font-weight:var(--bold);text-anchor:middle;letter-spacing:-.03em;fill:rgba(255,246,227,.75)}.ball.on text{fill:var(--kt)}
 .hang .pop{animation:ripen .8s cubic-bezier(.3,1.9,.5,1) both;transform-box:fill-box;transform-origin:50% 0}
 @keyframes ripen{from{transform:scale(.3) rotate(-40deg)}to{transform:none}}
-.send{position:absolute;left:170px;right:170px;bottom:190px;display:flex;align-items:flex-end;justify-content:space-between;gap:60px}
-/* 질문 → 실마리 → 안내와 제출한 조 수. 남은 시간은 오른쪽 시계 */
-.send>div:first-child{flex:1;min-width:0}.send .q{font-size:80px;line-height:1.16;margin:0}.send .hint{margin-top:16px;font-size:44px;font-weight:var(--semi);letter-spacing:-.025em;line-height:1.3;text-wrap:balance}.send .call{margin-top:18px;font-size:40px}.send .cnt{margin-top:6px;font-size:40px;font-weight:var(--semi);color:var(--soft);line-height:1.15}.send .cnt b{font-size:68px;font-weight:var(--bold);color:var(--c2);line-height:1}
-.send .dial{width:390px;height:390px;margin:0 -10px -10px 0}.send .clock{font-size:198px}.send .clock.w3{font-size:150px}
+/* 이야기와 답 입력은 보기를 같은 자리에 두고 윗부분만 바꾼다. 이야기에서는 질문과 실마리, 답 입력에서는 조 번호 장식과 제출한 조 수 */
+.send{position:absolute;left:150px;right:150px;top:124px;bottom:186px;display:flex;flex-direction:column;gap:26px}.send .fade{transition:opacity .25s linear}
+.send .top{flex:0 0 304px;display:flex;align-items:center;justify-content:space-between;gap:50px}.send .top>div:first-child{flex:1;min-width:0}
+.send .q{font-size:84px;line-height:1.14;margin:0}.send .call{margin-top:20px;font-size:44px;line-height:1.3;text-wrap:balance}.send .off,.send.over .on{display:none}.send.over .off{display:inline}
+.send .dial{width:310px;height:310px}.send .clock{font-size:156px}.send .clock.w3{font-size:118px}.send .clock.end{font-size:76px;letter-spacing:-.04em}
+.send.in{top:290px;gap:20px}.send.in .top{flex-basis:144px}.send.in .q{font-size:60px;white-space:nowrap}.send.in.lg .q{font-size:50px}.send.in .call{margin-top:8px;font-size:40px}.send.in .cnt{margin-left:34px;color:var(--cream)}.send.in .cnt b{font-size:54px;line-height:1}
+.send.in .dial{width:172px;height:172px;margin:-12px 0 -16px}.send.in .clock{font-size:92px}.send.in .clock.w3{font-size:66px}.send.in .clock.end{font-size:40px}
+.send>.chs{flex:1;min-height:0}.chs{height:100%;display:flex;flex-wrap:wrap;gap:18px;align-content:stretch}
+.cho{--k:var(--c1);flex:1 1 calc((100% - (var(--cols) - 1)*18px)/var(--cols) - 1px);min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 22px;border-radius:22px;background:var(--k);color:var(--dark);text-align:center;height:calc((100% - (var(--rows) - 1)*18px)/var(--rows));animation:sway 2.2s ease-in-out calc(var(--i)*-.5s) infinite alternate}
+@keyframes sway{from{translate:0 -3px}to{translate:0 4px}}
+.cho:nth-child(5n+2){--k:var(--c3)}.cho:nth-child(5n+3){--k:var(--c4)}.cho:nth-child(5n+4){--k:var(--c2)}.cho:nth-child(5n){--k:#ff8a5c}
+.cho b{font-size:66px;font-weight:var(--bold);line-height:1.1;letter-spacing:-.04em;text-wrap:balance}.cho small{margin-top:8px;font-size:40px;font-weight:var(--semi);letter-spacing:-.03em;line-height:1.2}
+.chs.n2 .cho b{font-size:124px}.chs.n4 .cho b{font-size:96px}.chs.n5 .cho b{font-size:72px}.chs.n6 .cho b{font-size:70px}.chs.n7 .cho b{font-size:78px}.chs.n5.short .cho b{font-size:100px}
 
 /* 조별 답: 조 색의 카드가 조금씩 흔들린다 */
 .teams{flex:1;margin-top:26px;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,1fr);gap:18px}
@@ -159,7 +168,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 
 /* 화면이 바뀔 때: 색종이 띠가 지나가고 글자가 튀어 오른다 */
 .wipe{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:3}.wipe i{position:absolute;left:0;top:-5%;height:110%;width:15%;transform:translateX(-160%);background:var(--c0)}.wipe i:nth-child(2){background:var(--c2)}.wipe i:nth-child(3){background:var(--c1)}.wipe i:nth-child(4){background:var(--c3)}.wipe i:nth-child(5){background:var(--c4)}
-.fresh .mid>*:not(.rule),.fresh .send>*{animation:rise .55s cubic-bezier(.2,1.4,.4,1) both .25s}.fresh .rule{animation:rise .55s cubic-bezier(.2,1.4,.4,1) .4s both,puff 1.1s ease-in-out 1s infinite alternate}
+.fresh .mid>*:not(.rule),.fresh .send .top>*{animation:rise .55s cubic-bezier(.2,1.4,.4,1) both .25s}.fresh .rule{animation:rise .55s cubic-bezier(.2,1.4,.4,1) .4s both,puff 1.1s ease-in-out 1s infinite alternate}
 .fresh .ask{animation:none!important}.fresh .ask i{animation:bpop .45s cubic-bezier(.3,1.7,.5,1) both}
 
 /* GSAP 연출용: 조명, 섬광, 물결, 가림판 */

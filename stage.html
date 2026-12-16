@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>무대 · 부스터즈에게 물었습니다</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css?v=20261216d">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css?v=20261216e">
 <style>body{background:#04140e;display:grid;place-items:center;overflow:hidden}.screen{width:min(100vw,177.78vh);border-radius:0}
 .cutmark{position:fixed;right:14px;bottom:12px;z-index:9;display:none;padding:6px 14px;border-radius:99px;background:#2a261f;color:#f8f3e7;font-size:15px}body.cut .cutmark{display:block}</style></head>
 <body><div class="screen" id="screen"><canvas class="bgc" id="bg"></canvas><div class="stage" id="stage"></div><div class="wipe" id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><canvas class="fxc" id="fx"></canvas></div><div class="cutmark">다시 연결하는 중</div>
-<script src="vendor.js"></script><script src="bg.js?v=20261216d"></script><script src="fx.js?v=20261216d"></script><script src="backend.js?v=20261216d"></script><script src="net.js?v=20261216d"></script>
+<script src="vendor.js"></script><script src="bg.js?v=20261216e"></script><script src="fx.js?v=20261216e"></script><script src="backend.js?v=20261216e"></script><script src="net.js?v=20261216e"></script>
 <script>
 let M=null,surfed='',lit=new Set(),seen='',skipped='',sum='';
 document.body.classList.toggle('still',matchMedia('(prefers-reduced-motion:reduce)').matches);
@@ -16,26 +16,34 @@ BG.hook.poke=i=>{if(moving())[...$('stage').querySelectorAll('.tiles>div:first-c
 BG.hook.words=()=>stg('.mid>.soft,.ask i,.mid>.rule').map(e=>{const p=e.offsetParent;return{x:p.offsetLeft+e.offsetLeft,y:p.offsetTop+e.offsetTop,w:e.offsetWidth,h:e.offsetHeight}});
 // 단계가 바뀔 때 색종이 띠가 화면을 가르며 지나간다
 const wipe=()=>{if(moving())[...$('wipe').children].forEach((e,i)=>e.animate([{transform:'translateX(-160%) skewX(-16deg)'},{transform:'translateX(820%) skewX(-16deg)'}],{duration:760,delay:i*70,easing:'cubic-bezier(.55,.1,.35,1)'}))};
-const left=()=>Math.max(0,((M?.state?.endsAt||0)-Net.now())/1000);
+const left=()=>Math.max(0,((M?.state?.due||0)-Net.now())/1000);
 const rk=a=>a.map((v,t)=>({t,s:v})).sort((x,y)=>y.s-x.s||x.t-y.t).map((r,i,l)=>({...r,i,r:1+l.filter(o=>o.s>r.s).length}));
-// 예전의 이야기 단계(talk)는 답 제출에 합쳐졌다. 그 값이 남아 있어도 같은 화면을 보여 준다
-const step_=S=>S.step==='talk'?'answer':S.step;
+// 이야기 시간이 10초 남으면 카운트 숫자가 점차 흐려져 사라진다. 질문과 보기는 그대로 또렷하다. 운영진이 시간을 더 주면 숫자가 다시 나타난다
+const dim=()=>{const a=Math.min(1,left()/10);stg('.fade').forEach(e=>e.style.opacity=a.toFixed(3));stg('.send')[0]?.classList.toggle('over',left()<=0)};
+const timed=S=>S.step==='talk'||S.step==='answer';
 function tick(){const s=M?.state;if(!s)return;const v=Math.ceil(left());
-  document.querySelectorAll('[data-t]').forEach(e=>{if(e.textContent===String(v))return;e.textContent=v;e.classList.toggle('w3',v>99);const low=v<=5;e.classList.toggle('low',low);e.parentElement.classList.toggle('low',low);if(moving()){e.animate([{transform:low?'scale(1.4)':'scale(1.14)'},{transform:'none'}],{duration:low?420:300,easing:'cubic-bezier(.3,1.6,.5,1)'});BG.kick(low?.45:.08)}if(step_(s)==='answer')BG.pace(low?2:v<=10?1.5:v>s.total/2?.9:1.1)});
-  if(step_(s)==='answer'){BG.time(left(),s.total||0);BG.hurry(v>0&&v<=10&&(M.done||[]).length<N)}}
-function draw(m){M=m;const S=m.state;if(!S)return;const q=S.q,s=step_(S),first=!S.qi;let b='',fx='',cue={};
+  document.querySelectorAll('[data-t]').forEach(e=>{const x=v||s.step==='talk'?String(v):'곧 마감';if(e.textContent===x)return;e.textContent=x;e.classList.toggle('end',!v&&s.step==='answer');e.classList.toggle('w3',v>99);const low=v<=5&&s.step!=='talk';e.classList.toggle('low',low);e.parentElement.classList.toggle('low',low);if(moving()){e.animate([{transform:low?'scale(1.4)':'scale(1.14)'},{transform:'none'}],{duration:low?420:300,easing:'cubic-bezier(.3,1.6,.5,1)'});BG.kick(low?.45:.08)}if(timed(s))BG.pace(s.step==='talk'?v<=10?1.1:.9:low?2:1.5)});
+  if(timed(s)){dim();BG.time(left(),s.total||0);BG.hurry(s.step==='answer'&&v>0&&v<=10&&(M.done||[]).length<N)}}
+function draw(m){M=m;const S=m.state;if(!S)return;const q=S.q,s=S.step,first=!S.qi;let b='',fx='',cue={};
   const key=[S.run,S.qi,s,S.open].join(),fresh=key!==seen,step=seen.split(',').slice(0,3).join()!==[S.run,S.qi,s].join();
   if(!fresh&&S.skip&&skipped!==key){skipped=key;if(TL)TL.progress(1);return}
   const done=m.done||[],tot=JSON.stringify(S.base),fixed=sum!==tot&&['score','rank'].includes(s);sum=tot; // 점수를 직접 고치면 연출 없이 다시 그린다
-  if(!fresh&&!fixed&&!['answer','teams'].includes(s))return;seen=key;
+  if(!fresh&&!fixed&&!['talk','answer','teams'].includes(s))return;seen=key;
   const late=Net.now()-S.at>4000; // 도중에 새로 열린 무대는 지난 연출을 다시 틀지 않는다
   const logo=`<img src="${LOGO}" alt="VROONG">`,kick=`부스터즈 ${q.asked}명에게 물었습니다`,hd=(k=kick)=>`<div class="hd"><span>${k}</span><span>${S.qi+1} / ${S.n} <em>${q.kind}</em>${logo}</span></div>`,ask=`<b class="q">${title(q)}</b>`;
   if(s!=='answer')lit=new Set();if(fresh){company();BG.mode(s==='rank'&&q.rank==='final'?'final':s,{id:q.id,qi:S.qi,duel:q.type==='duel',left:left(),total:S.total||0});if(step&&!late){wipe();BG.kick(.9)}}
   if(s==='ready')b=`<div class="box mid">${first?`<div class="call">${logo}Merry Christmas, Voosters</div>${tiles(['부스터즈에게','물었습니다'])}<div class="rule"><b>${S.qi+1}번째 문제 · ${q.kind}</b>${q.rule}</div>`:`<div class="call">${S.qi+1}번째 문제</div>${tiles([q.kind],q.kind.length>4?220:320)}<div class="rule">${q.rule}</div>`}</div>`;
   if(s==='question'){let n=0;b=`<div class="box mid"><div class="soft">${kick}</div><div class="ask ${q.title.length>29?'lg':''}">${title(q).split(/(?<=,) |(?<=다면) /).map(l=>l.split(' ').map(w=>`<i style="animation-delay:${(.2+n++*.13).toFixed(2)}s">${w}</i>`).join(' ')).join('<br>')}</div><div class="rule">${q.rule}</div></div>`}
+  // 몇 조만 남으면 요정이 그 장식 아래에서 응원하고, 모두 내면 파도타기를 한다
+  const after=()=>{const left_=[...Array(N).keys()].filter(t=>!done.includes(t+1));BG.root(left_.length<4&&left()>0?left_.map(t=>190+t*110):[]);if(left_.length)surfed='';else if(surfed!==key){surfed=key;if(!fresh&&moving())surf()}};
+  if(s==='talk'&&!fresh)return tick(); // 시간만 바뀐 것이므로 새로 그리지 않는다
+  if(s==='talk')b=`<div class="send"><div class="top"><div>${ask}<div class="call"><span class="on">${q.hint||'조원들과 이야기를 나눠 보세요'}</span><span class="off">이제 우리 조의 답을 하나로 정해 주세요</span></div></div><div><div class="dial fade"><u></u><div class="clock" data-t></div></div></div></div>${choices(q)}</div>`;
   if(s==='answer'){const A=[...Array(N).keys()].map(t=>done.includes(t+1)?1:null);
-    if(!fresh&&moving())A.forEach((a,t)=>{if(a&&!lit.has(t)){burst(190+t*110,t%2?400:258,16,{v:40,spread:360,ticks:90});BG.kick(.25);BG.cheer(190+t*110)}});
-    b=`${hang(A,lit)}<div class="send"><div>${ask}<div class="hint">${q.hint||''}</div><div class="call">조원들과 이야기하고, 입력자는 답을 제출해 주세요</div><div class="cnt"><b>${done.length}</b> / ${N}조 제출</div></div><div class="dial"><u></u><div class="clock" data-t></div></div></div>`;A.forEach((a,t)=>a?lit.add(t):lit.delete(t))}
+    if(!fresh&&moving())A.forEach((a,t)=>{if(a&&!lit.has(t)){burst(190+t*110,hangY(t),16,{v:40,spread:360,ticks:90});BG.kick(.25);BG.cheer(190+t*110)}});
+    const call=`${done.length===N?'모든 조가 답을 제출했습니다':'<span class="on">입력자는 지금 답을 제출해 주세요</span><span class="off">아직 안 낸 조는 바로 제출해 주세요</span>'}<span class="cnt"><b>${done.length}</b> / ${N}조 제출</span>`;
+    // 답이 들어올 때마다 화면을 새로 그리면 시계와 보기의 움직임이 처음부터 다시 시작되어 튄다. 바뀐 조의 장식과 제출 수만 고친다
+    const balls=fresh?[]:stg('.ball');if(balls.length){A.forEach((a,t)=>{if(!!a===lit.has(t))return;balls[t].classList.toggle('on',!!a);balls[t].classList.toggle('pop',!!a);a?lit.add(t):lit.delete(t)});stg('.send .call')[0].innerHTML=call;stg('.hang')[0].setAttribute('aria-label',`${done.length}개 조가 답을 제출했습니다`);tick();return after()}
+    b=`${hang(A,lit)}<div class="send in ${q.title.length>29?'lg':''}"><div class="top"><div>${ask}<div class="call">${call}</div></div><div class="dial"><u></u><div class="clock" data-t></div></div></div>${choices(q)}</div>`;A.forEach((a,t)=>a?lit.add(t):lit.delete(t))}
   if(s==='teams')b=`<div class="box">${hd('우리 조들은 이렇게 답했습니다')}${ask}<div class="teams">${S.teams.map((a,t)=>{const w=a==null?'미제출':q.opts[a];return `<div class="tm ${tk(t+1)} ${a==null?'zero':''}" style="--i:${t}">${chip(t+1,a==null?'off':'')}<b class="${w.length>7?'long':w.length>5?'m':''}">${esc(w)}</b></div>`}).join('')}</div></div>`;
   const who=i=>S.teams.map((a,t)=>a===i?t+1:0).filter(Boolean);
   if(s==='reveal'&&q.type==='duel'){const R=S.result,o=S.open;
@@ -55,7 +63,7 @@ function draw(m){M=m;const S=m.state;if(!S)return;const q=S.q,s=step_(S),first=!
   if(s==='score'||s==='rank')cue.end=()=>{const list=s==='score'?stg('.cl15.first').map(e=>{const p=at(e.querySelector('.g'));return{x:p.x,y:p.y-p.h/2+3,k:.58,pop:1,c:teamC(+e.dataset.n)}}):(()=>{const e=stg('.pd.r1')[0],p=e&&at(e),t=e?.dataset.n.split(',')||[];return t.map((n,i)=>({x:p.x+(i-(t.length-1)/2)*124,y:p.y-p.h/2+2,k:.92,c:teamC(+n)}))})();BG.crown(list.length>(s==='score'?6:4)?[]:list)};
   $('stage').innerHTML=`<div class="sheet ${step&&!late?'fresh':''}">${b}<div class="spot"></div><div class="flash"></div></div>`;fitRows();tick();choreo(fresh&&!late&&!S.skip?fx:'',q,cue);
   if(s==='teams')company(S.teams);
-  if(s==='answer'){const left_=[...Array(N).keys()].filter(t=>!done.includes(t+1));BG.root(left_.length<4&&left()>0?left_.map(t=>190+t*110):[]);if(left_.length)surfed='';else if(surfed!==key){surfed=key;if(!fresh&&moving())surf()}}}
+  if(s==='answer')after()}
 new ResizeObserver(([e])=>$('stage').style.transform=`scale(${e.contentRect.width/1920})`).observe($('screen'));
 document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
 setInterval(tick,100);Net.connect('stage','',draw);

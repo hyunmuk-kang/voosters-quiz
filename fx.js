@@ -1,9 +1,12 @@
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LOGO='img/logo-w.png',N=15;
 const tk=n=>'k'+teamC(n); // 조마다 자기 색이 있다
-// 답 제출: 전구 줄에 매달린 조 번호 장식. 답이 오면 자기 색으로 켜진다
-const hang=(ans,old)=>{const now=performance.now()/1000;return `<svg class="hang" viewBox="0 0 1920 1080" role="img" aria-label="${ans.filter(a=>a!=null).length}개 조가 답을 제출했습니다">${ans.map((a,t)=>{const x=190+t*110,y=t%2?400:258,on=a!=null,e=y-66,z=[0,1,2,3,4,5,6,7,8].map(i=>`${x-64+i*16},${y+(i%2?-34:-46)}`).join(' '),z2=[0,1,2,3,4,5,6,7,8].map(i=>`${x-64+i*16},${y+(i%2?46:34)}`).join(' ');
-  return `<g class="sw" style="transform-origin:${x}px ${BG.wire(x).toFixed(0)}px;animation-delay:${-(now%5.2+(N-t)*.24).toFixed(2)}s"><path class="st" d="M${x},${BG.wire(x).toFixed(0)}L${x},${e}"/><g class="ball ${tk(t+1)} ${on?'on':''} ${on&&!old.has(t)?'pop':''}"><rect class="cap" x="${x-13}" y="${e-8}" width="26" height="16" rx="4"/><circle class="bd" cx="${x}" cy="${y}" r="60"/><clipPath id="h${t}"><circle cx="${x}" cy="${y}" r="60"/></clipPath><g class="pt" clip-path="url(#h${t})"><polyline points="${z}"/><polyline points="${z2}"/></g><text x="${x-1}" y="${y+22}">${t+1}</text></g></g>`}).join('')}</svg>`};
+// 이야기와 답 입력: 같은 자리에 보기를 크게 띄운다. 색은 휴대폰 보기의 점 색과 같다. 괄호 안의 설명은 작은 글씨로 내린다
+const choices=q=>{const n=q.opts.length;return `<div class="chs n${n} ${q.opts.every(o=>o.length<6)?'short':''}" style="--cols:${n<5?2:n<7?3:4};--rows:${n<3?1:2}">${q.opts.map((o,i)=>{const[,a,b]=o.match(/^(.*?)(?: \((.*)\))?$/);return `<div class="cho" style="--i:${i}"><b>${esc(a).replace(/·/g,'·<wbr>')}</b>${b?`<small>${esc(b)}</small>`:''}</div>`}).join('')}</div>`};
+// 답 입력: 전구 줄에 매달린 조 번호 장식. 답이 오면 자기 색으로 켜진다
+const hangY=t=>t%2?226:178;
+const hang=(ans,old)=>{const now=performance.now()/1000;return `<svg class="hang" viewBox="0 0 1920 1080" role="img" aria-label="${ans.filter(a=>a!=null).length}개 조가 답을 제출했습니다">${ans.map((a,t)=>{const x=190+t*110,y=hangY(t),on=a!=null,e=y-55,z=[0,1,2,3,4,5,6,7,8].map(i=>`${x-56+i*14},${y+(i%2?-28:-38)}`).join(' '),z2=[0,1,2,3,4,5,6,7,8].map(i=>`${x-56+i*14},${y+(i%2?38:28)}`).join(' ');
+  return `<g class="sw" style="transform-origin:${x}px ${BG.wire(x).toFixed(0)}px;animation-delay:${-(now%5.2+(N-t)*.24).toFixed(2)}s"><path class="st" d="M${x},${BG.wire(x).toFixed(0)}L${x},${e}"/><g class="ball ${tk(t+1)} ${on?'on':''} ${on&&!old.has(t)?'pop':''}"><rect class="cap" x="${x-13}" y="${e-6}" width="26" height="14" rx="4"/><circle class="bd" cx="${x}" cy="${y}" r="50"/><clipPath id="h${t}"><circle cx="${x}" cy="${y}" r="50"/></clipPath><g class="pt" clip-path="url(#h${t})"><polyline points="${z}"/><polyline points="${z2}"/></g><text x="${x-1}" y="${y+19}">${t+1}</text></g></g>`}).join('')}</svg>`};
 // 큰 제목: 글자마다 색종이 조각 하나. shape는 원·네모·마름모·별이 돌아가며 나온다
 const tiles=(rows,z=224)=>{let n=0;return`<div class="tiles" style="--z:${z}px">${rows.map(r=>`<div>${[...r].map(c=>c===' '?'<s></s>':`<span class="tl k${(n*2+(n>5?1:0))%5} s${n%4}" style="--i:${n++}"><b>${esc(c)}</b></span>`).join('')}</div>`).join('')}</div>`};
 // 줄이 바뀔 때 앞뒤로 붙어 다녀야 하는 말
