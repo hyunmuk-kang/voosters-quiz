@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>무대 · 부스터즈에게 물었습니다</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css">
+<style>body{background:#1b1712;display:grid;place-items:center;overflow:hidden}.screen{width:min(100vw,177.78vh);border-radius:0}
+.cutmark{position:fixed;right:14px;bottom:12px;z-index:9;display:none;padding:6px 14px;border-radius:99px;background:#2a261f;color:#f8f3e7;font-size:15px}body.cut .cutmark{display:block}</style></head>
+<body><div class="screen" id="screen"><div class="stage" id="stage"></div><canvas class="fxc" id="fx"></canvas></div><div class="cutmark">다시 연결하는 중</div>
+<script src="vendor.js"></script><script src="fx.js"></script><script src="backend.js"></script><script src="net.js"></script>
+<script>
+let M=null,lit=new Set(),seen='',skipped='';
+document.body.classList.toggle('still',matchMedia('(prefers-reduced-motion:reduce)').matches);
+const left=()=>Math.max(0,((M?.state?.endsAt||0)-Net.now())/1000);
+function tick(){const s=M?.state;if(!s)return;const v=Math.ceil(left());
+  document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=v;e.classList.toggle('low',v<=5)});
+  const k=s.step==='talk'?(1-left()/s.total)*BERRIES:0;document.querySelectorAll('[data-l]').forEach(e=>e.classList.toggle('on',+e.dataset.l<k))}
+function draw(m){M=m;const S=m.state;if(!S)return;const q=S.q,s=S.step,first=!S.qi;let b='',fx='';
+  const key=[S.run,S.qi,s,S.open].join(),fresh=key!==seen,step=seen.split(',').slice(0,3).join()!==[S.run,S.qi,s].join();
+  if(!fresh&&S.skip&&skipped!==key){skipped=key;if(TL)TL.progress(1);return}
+  if(!fresh&&!['answer','teams'].includes(s))return;seen=key;
+  const late=Net.now()-S.at>4000; // 도중에 새로 열린 무대는 지난 연출을 다시 틀지 않는다
+  const logo=`<img src="${LOGO}" alt="VROONG">`,kick='부스터즈 72명에게 물었습니다',hd=(k=kick)=>`<div class="hd"><span>${k}</span><span>${S.qi+1} / ${S.n} · ${q.kind}${logo}</span></div>`,ask=`<b class="q">${keep(q.title)}</b>`;
+  if(s!=='answer')lit=new Set();
+  if(s==='ready')b=frame()+`<div class="box mid">${first?`<div class="call">Merry Christmas, Voosters</div><div class="title">부스터즈에게<br>물었습니다</div><div class="rule"><b>${S.qi+1}번째 문제 · ${q.kind}</b>${q.rule}</div>`:`<div class="call">${S.qi+1}번째 문제</div><div class="title">${q.kind}</div><div class="rule">${q.rule}</div>`}</div><div class="sign">${logo}</div>`;
+  if(s==='question'){let n=0;b=corner('big')+`<div class="box mid"><div class="soft">${kick}</div><div class="ask">${keep(q.title).split(', ').map((l,i,a)=>(l+(i<a.length-1?',':'')).split(' ').map(w=>`<i style="animation-delay:${(.2+n++*.13).toFixed(2)}s">${w}</i>`).join(' ')).join('<br>')}</div><div class="rule">${q.rule}</div></div>`}
+  if(s==='talk')b=frame('timer')+`<div class="box mid talk"><div class="call">우리 조끼리 이야기하는 시간입니다</div>${ask}<div class="clock" data-t></div><div class="hint">${q.hint}</div></div>`;
+  if(s==='answer'){const A=[...Array(N).keys()].map(t=>m.done.includes(t+1)?1:null);
+    b=`${hang(A,lit)}${frame()}<div class="send"><div><div class="call">입력자는 조의 답을 제출해 주세요</div>${ask}<div class="cnt"><b>${m.done.length}</b> / ${N}조 제출</div></div><div class="clock" data-t></div></div>`;A.forEach((a,t)=>a?lit.add(t):lit.delete(t))}
+  if(s==='teams')b=`${corner('flip')}<div class="box">${hd('우리 조들은 이렇게 답했습니다')}${ask}<div class="teams">${S.teams.map((a,t)=>{const w=a==null?'미제출':q.opts[a];return `<div class="tm ${a==null?'zero':''}" style="animation-delay:${(t*.07).toFixed(2)}s">${chip(t+1,a==null?'off':'')}<b class="${w.length>10?'long':''}">${esc(w)}</b></div>`}).join('')}</div></div>`;
+  if(s==='reveal'){const R=S.result,o=S.open,who=i=>S.teams.map((a,t)=>a===i?t+1:0).filter(Boolean);
+    b=`${corner()}<div class="box">${hd()}${ask}<div class="tug">${q.opts.map((name,i)=>{const w=o&&R.win===i,ok=w?'<span class="ok">정답</span>':'';return `<div class="sd ${o?(w?'win':'lose'):''}" style="--w:${o?R.share[i].toFixed(2):50}"><div class="nm">${i?ok:''}${name}${i?'':ok}</div><div class="p num" ${o?`data-n="${R.pct[i]}"`:''}>${o?R.pct[i]+'%':'?'}</div></div>`}).join('')}</div>
+    <div class="picks">${q.opts.map((_,i)=>`<div>${who(i).map(n=>chip(n,o&&R.win!==i?'off':'')).join('')}</div>`).join('')}</div><div class="tail" style="margin-top:auto"><span class="lg">${chip('1')} 그 답을 고른 조</span></div></div>`;if(o)fx='duel'}
+  if(s==='score'){const R=S.res,T=R.map((r,t)=>S.base[t]+r),rk=a=>a.map((v,t)=>({t,s:v})).sort((x,y)=>y.s-x.s||x.t-y.t).map((r,i,l)=>({...r,i,r:1+l.filter(o=>o.s>r.s).length})),now=rk(T),was=[];rk(S.base).forEach(r=>was[r.t]=r);const mx=Math.max(1,...T),H=405;fx='score';
+    b=`${corner('flip')}<div class="box">${hd(`${S.qi+1}번째 문제 점수`)}<b class="q">이번 문제에서 얻은 점수와 합계</b><div class="cols15">${now.map(({t,s:v,r})=>{const x=Math.max(0,v),g=Math.min(R[t],x),d=was[t].r-r;return `<div class="cl15 ${R[t]?'':'zero'} ${r===1?'first':''}" data-o="${was[t].i}" data-g="${R[t]}" data-v="${v}"><span class="g num">+${R[t]}</span><div class="st"><div class="up" style="height:${Math.round(g/mx*H)}px"></div><div class="was" style="height:${Math.round((x-g)/mx*H)}px"></div></div><div class="base"></div>${chip(t+1,R[t]?'':'off')}<span class="tt num">${v}점</span><span class="rkn">${r}등${d>0&&!first?`<em>▲${d}</em>`:''}</span></div>`}).join('')}</div></div>`}
+  $('stage').innerHTML=`<div class="sheet ${step&&!late?'fresh':''}">${b}<div class="spot"></div><div class="flash"></div></div>`;tick();if(fresh)choreo(late||S.skip?'':fx,q)}
+new ResizeObserver(([e])=>$('stage').style.transform=`scale(${e.contentRect.width/1920})`).observe($('screen'));
+document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
+setInterval(tick,100);Net.connect('stage','',draw);
+</script></body></html>

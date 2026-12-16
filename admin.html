@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>관리 · 부스터즈에게 물었습니다</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css">
+<style>body{padding:16px}main{max-width:980px;margin:0 auto;display:grid;gap:14px}h1{font-size:18px}h2{font-size:16px;margin-bottom:10px}.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font-size:14px;color:var(--muted)}.top b{color:var(--ink)}
+.btn.go{min-width:210px;font-size:20px;padding:16px 26px}.big{font-size:30px;font-weight:var(--semi);font-variant-numeric:tabular-nums}.ttl{font-size:17px;font-weight:var(--semi);margin:0 0 12px}.err{color:var(--red);font-weight:var(--semi);min-height:1.4em;font-size:14px;margin-top:8px}
+.tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}.t{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--muted)}.t.got{background:#e9f0e6;border-color:#b9cdb9}.t div{display:flex;justify-content:space-between;align-items:center}.t b{font-size:16px;color:var(--ink)}.t select{width:100%;margin-top:7px;padding:6px;border:1px solid var(--line);border-radius:6px;background:#fffdf7}.t select:disabled{opacity:.6}
+.on::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:#c9bfab}.on.y::before{background:#2c8a57}.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}body.cut main{opacity:.5}.cutbar{display:none;position:fixed;inset:0 0 auto;padding:8px;background:var(--red);color:var(--cream);text-align:center;z-index:9}body.cut .cutbar{display:block}
+dialog{margin:auto;width:min(1000px,94vw);max-height:92vh;border:0;border-radius:14px;padding:20px;background:#fffdf7;color:var(--ink)}#qrs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:26px 22px;margin-top:16px}figure{text-align:center}figure svg{width:100%;height:auto;display:block}figcaption{margin-top:8px;font-size:14px;color:var(--muted)}figcaption b{font-size:20px;color:var(--ink);margin-right:8px}@media print{body>:not(dialog){display:none!important}dialog{position:static;max-height:none;width:100%}dialog .row{display:none}figure{break-inside:avoid}}</style></head>
+<body><div class="cutbar" role="alert">서버와 연결이 끊겼습니다. 다시 연결하는 중입니다.</div>
+<main><h1>부스터즈에게 물었습니다 · 관리 화면</h1><div class="top" id="top"></div><section class="card" id="ctl"></section><section class="card" id="teams"></section></main>
+<dialog id="qr"><h2>조별 입장 QR</h2><p class="note">각 조의 입력자가 자기 조 QR을 찍으면 바로 들어옵니다. 다른 조 QR은 보이지 않게 나눠 주세요.</p><div id="qrs"></div><div class="row"><button class="btn" onclick="print()">인쇄</button><button class="btn" data-c="close">닫기</button></div></dialog>
+<script src="fx.js"></script><script src="backend.js"></script><script src="net.js"></script>
+<script>
+const KEY=decodeURIComponent(location.hash.slice(1)),FLOW=['ready','question','talk','answer','teams','reveal','score'],NAME={ready:'대기',question:'질문 공개',talk:'조별 이야기',answer:'답 제출',teams:'조별 답 공개',reveal:'정답 공개',score:'점수'};
+const SHOW=6600; // 정답 연출이 끝나고 휴대폰에 결과가 뜨기까지(밀리초)
+let M=null,busy=false,msg='',html={};
+const left=()=>Math.max(0,((M?.state?.endsAt||0)-Net.now())/1000),pub=({secret,...q})=>q,
+  seen=(qi,step)=>{const q=M.questions[qi];return step==='ready'?{kind:q.kind,rule:q.rule}:pub(q)}; // 질문을 공개하기 전에는 유형과 규칙만 내보낸다
+const picks=()=>[...Array(N).keys()].map(t=>M.ans[t+1]?.v??null);
+const fresh=qi=>({run:Date.now(),qi,n:M.questions.length,q:seen(qi,'ready'),step:'ready',open:0,at:Net.now(),base:base(qi)});
+const base=qi=>[...Array(N).keys()].map(t=>Object.entries(M.priv.res||{}).reduce((a,[k,r])=>a+(+k===qi?0:r[t]),0));
+async function send(body){if(busy)return;busy=true;msg='';draw();const r=await Net.post('/admin',{key:KEY,rev:M.rev,...body},1);busy=false;if(r.error&&r.status!==409)msg=r.error;draw()}
+const push=(o,x={})=>send({op:'state',state:{...M.state,skip:false,at:Net.now(),...o},...x});
+function go(step){const q=M.questions[M.state.qi],sec={talk:q.talk,answer:q.answer}[step]||0,o={step,q:seen(M.state.qi,step),open:0,total:sec,endsAt:sec?Net.now()+sec*1000:0};
+  if(['teams','reveal'].includes(step))o.teams=picks();
+  if(step==='score')o.open=1;else Object.assign(o,{result:null,res:null});
+  push(o)}
+function reveal(){const q=M.questions[M.state.qi],c=q.secret.counts,sum=c[0]+c[1],win=c[0]>=c[1]?0:1,teams=picks(),res=teams.map(a=>a==null?0:a===win?q.secret.win:q.secret.lose),p=Math.round(c[0]/sum*100);
+  push({open:1,teams,result:{win,pct:[p,100-p],share:[c[0]/sum*100,c[1]/sum*100]},res,showAt:Net.now()+SHOW},{priv:{...M.priv,res:{...M.priv.res,[M.state.qi]:res}}})}
+function next(){if(!M?.state||busy)return;const S=M.state,i=FLOW.indexOf(S.step);
+  if(S.step==='reveal'&&!S.open)return reveal();
+  if(S.step==='reveal'&&Net.now()<S.showAt&&!S.skip)return push({skip:true,at:S.at,showAt:Net.now()}); // 연출만 바로 끝낸다
+  if(i<FLOW.length-1)go(FLOW[i+1])}
+const put=(k,h)=>{if(html[k]!==h&&!$(k).contains(document.activeElement?.matches('select')?document.activeElement:null)){html[k]=h;$(k).innerHTML=h}};
+function draw(){if(!M)return;const S=M.state;if(!S)return;const Q=M.questions[S.qi],i=FLOW.indexOf(S.step),got=Object.keys(M.ans).length,last=i===FLOW.length-1,play=S.step==='reveal'&&S.open&&Net.now()<S.showAt;
+  put('top',`<span class="on ${M.stages?'y':''}">무대 <b>${M.stages?'연결됨':'연결 안 됨'}</b></span><span class="on ${M.on.length?'y':''}">휴대폰 <b>${M.on.length} / ${N}조</b> 연결</span>`);
+  const lab=S.step==='reveal'&&!S.open?'정답 열기':play?'연출 건너뛰기':last?'문제 끝':'다음: '+NAME[FLOW[i+1]];
+  put('ctl',`<p class="ttl">${S.qi+1}번 문제. ${esc(Q.title)}</p><div class="steps">${FLOW.map(x=>`<span class="${x===S.step?'now':''}">${NAME[x]}</span>`).join('')}</div><div class="ctl"><button class="btn go" data-c="next" ${last||busy?'disabled':''}>${lab}</button><button class="btn" data-c="prev" ${i&&!busy?'':'disabled'}>이전 단계</button>${S.endsAt?`<button class="btn" data-c="plus" ${busy?'disabled':''}>10초 더</button><span class="big"><span data-t></span>초</span>`:''}</div><p class="err" role="alert">${msg}</p><div class="row"><button class="mini btn" data-c="again">이 문제 처음부터(답 지움)</button>${S.step==='answer'?'<button class="mini btn" data-c="fill">연습: 안 낸 조 답 채우기</button>':''}</div>`);
+  const can=['answer','teams'].includes(S.step)||S.step==='reveal'&&!S.open;
+  put('teams',`<h2>조별 답 ${got} / ${N} <button class="mini btn" data-c="qr" style="margin-left:8px">조별 입장 QR</button></h2><div class="tg">${M.codes.map((c,t)=>{const a=M.ans[t+1];return `<div class="t ${a?'got':''}"><div><b>${t+1}조</b><span class="on ${M.on.includes(t+1)?'y':''}">코드 ${c}</span></div><select data-team="${t+1}" aria-label="${t+1}조 답" ${can?'':'disabled'}><option value="">${can?'미제출(대신 입력)':'미제출'}</option>${Q.opts.map((o,j)=>`<option value="${j}" ${a?.v===j?'selected':''}>${esc(o)}</option>`).join('')}</select></div>`}).join('')}</div>`);
+  const v=Math.ceil(left());document.querySelectorAll('[data-t]').forEach(e=>e.textContent=v)}
+async function answer(team,v){const r=await Net.post('/admin',{key:KEY,op:'answer',team,v});msg=r.error||'';if(!r.error&&['teams','reveal'].includes(M.state.step)){M.ans={...M.ans};v==null?delete M.ans[team]:M.ans[team]={v};await push({teams:picks(),at:M.state.at})}draw()}
+function fill(){const run=M.state.run;for(let t=1;t<=N;t++)if(!M.ans[t])setTimeout(()=>{if(M.state.run===run&&M.state.step==='answer'&&left()>0&&!M.ans[t])answer(t,Math.floor(Math.random()*M.questions[M.state.qi].opts.length))},300+Math.random()*Math.min(7000,left()*800))}
+document.onclick=e=>{const c=e.target.closest('button')?.dataset.c;if(!c||!M)return;
+  if(c==='next')next();else if(c==='prev'){const i=FLOW.indexOf(M.state.step);if(i)go(FLOW[i-1])}
+  else if(c==='plus')push({endsAt:Math.max(M.state.endsAt,Net.now())+10000,total:M.state.total+10,at:M.state.at});
+  else if(c==='again'){if(confirm('이 문제의 답과 점수를 지우고 처음부터 시작할까요?')){const res={...M.priv.res};delete res[M.state.qi];send({op:'state',state:fresh(M.state.qi),priv:{...M.priv,res},clear:true})}}
+  else if(c==='qr')qr();else if(c==='close')$('qr').close();else if(c==='fill')fill()};
+function qr(){const base=new URL('./',location.href).href,put=()=>{$('qrs').innerHTML=M.codes.map((c,t)=>{const q=qrcode(0,'M');q.addData(base+'#'+c);q.make();return `<figure>${q.createSvgTag({cellSize:4,margin:0,scalable:true})}<figcaption><b>${t+1}조</b>${c}</figcaption></figure>`}).join('')};
+  $('qr').showModal();if(window.qrcode)return put();const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js';s.onload=put;s.onerror=()=>$('qrs').textContent='QR을 만들지 못했습니다. 인터넷 연결을 확인해 주세요.';document.head.append(s)}
+document.onchange=e=>{const t=+e.target.dataset.team;if(t){const v=e.target.value;e.target.blur();answer(t,v===''?null:+v)}};
+document.addEventListener('keydown',e=>{if(['ArrowRight','PageDown'].includes(e.key)&&!/SELECT|INPUT/.test(e.target.tagName)){e.preventDefault();if(!e.repeat)next()}});
+// 시간이 끝나면 다음 단계로. 답 제출은 늦게 도착하는 답을 1초 기다린 뒤 마감한다
+setInterval(()=>{const S=M?.state;if(S&&S.endsAt&&!busy){const over=Net.now()-S.endsAt;if(S.step==='talk'&&over>0||S.step==='answer'&&over>1000)next()}draw()},200);
+if(!KEY)$('ctl').innerHTML='<p>관리 주소가 아닙니다. 시작할 때 열린 관리 화면 주소를 그대로 써 주세요.</p>';
+else Net.connect('admin',KEY,m=>{M=m;if(!m.state)send({op:'state',state:fresh(0)});draw()});
+</script></body></html>
