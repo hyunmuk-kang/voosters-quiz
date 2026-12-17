@@ -36,25 +36,13 @@ const flash=()=>{const f=stg('.flash')[0];if(f)gsap.fromTo(f,{opacity:.45},{opac
 // 조명: 무대를 어둡게 하고 한곳만 비춘다
 const spotTo=(tl,p,o,pos)=>tl.to(stg('.spot')[0],{'--cx':p.x+'px','--cy':p.y+'px','--rx':p.rx+'px','--ry':p.ry+'px',opacity:1,ease:'power3.inOut',duration:.7,...o},pos);
 
-// cue: {hit, end} 결과가 드러나는 순간과 연출이 끝난 뒤에 할 일. 연출 없이 그릴 때는 바로 한다
-function choreo(kind,q,cue={}){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset();if(!moving()||!kind){cue.hit?.();cue.end?.()}if(!moving())return;gsap.config({nullTargetWarn:false});TL=gsap.timeline();const t=TL;t.data=kind;
-  if(kind==='row'){ // 낮은 순위: 판이 뒤집히고 막대가 뻗는다. 여러 줄이면 빠르게 이어서 연다
-    stg('.rw.just').reverse().forEach((r,k)=>{const z=k*.16,bar=r.querySelector('.bar'),p=r.querySelector('.p'),a=split(r.querySelector('.a')),c=r.querySelectorAll('.ch .b');
-    t.fromTo(r,{rotationX:-96,transformPerspective:900,transformOrigin:'50% 0%',filter:'brightness(1.5)'},{rotationX:0,filter:'brightness(1)',duration:.55,ease:'back.out(1.9)',clearProps:'transform,filter'},z)
-     .from(bar,{scaleX:0,duration:1,ease:'expo.out'},z+.22).from(a,{yPercent:110,opacity:0,duration:.45,ease:'back.out(2)',stagger:.022},z+.24)
-     .add(num(p,0,+p.dataset.n,'%'),z+.22).from(p,{scale:.5,duration:.5,ease:'back.out(3)'},z+.22);
-    if(c.length)t.from(c,{y:-170,scale:.3,opacity:0,rotation:-140,duration:.75,ease:'bounce.out',stagger:.1},z+.5)})}
-  if(kind==='top'){ // 1~3등: 퍼센트만 보이던 줄에 3등, 2등 답이 빠르게 나오고, 이어서 1등이 열린다
-    const R=stg('.rw.just:not(.key)').reverse();R.forEach((r,k)=>{const z=.15+k*.85,a=split(r.querySelector('.a')),c=r.querySelectorAll('.ch .b'),p=r.querySelector('.p');r.classList.add('hush');
-      t.to(r,{keyframes:{x:[0,-4,5,-6,6,0]},duration:.3,ease:'none'},z).call(()=>{r.classList.remove('hush');BG.kick(.3)},null,z+.3).fromTo(r,{scale:1.05},{immediateRender:false,scale:1,duration:.45,ease:'back.out(2.4)',clearProps:'transform'},z+.3)
-       .from(a,{yPercent:-120,opacity:0,duration:.35,ease:'back.out(2)',stagger:.02},z+.3).fromTo(p,{scale:1.4},{immediateRender:false,scale:1,duration:.4,ease:'back.out(2)'},z+.3);if(c.length)t.from(c,{scale:0,opacity:0,duration:.35,ease:'back.out(2.4)',stagger:.03},z+.45)})}
-  if(kind==='key'||kind==='top'){ // 맞혀야 할 답: 조명이 모이고, 숫자가 돌다가, 판이 열리며 터진다
-    // 두 순위를 함께 열 때(duo)는 숫자 대신 남은 두 답이 서로 자리를 바꾸다가 동시에 열린다
-    const top=kind==='top',t=top?gsap.timeline():TL,r=stg('.rw.key')[0],J=top?[r]:stg('.rw.just'),rest=J.filter(e=>e!==r),two=rest.length,cv=stg('.rw.just .cv'),sl=stg('.rw.just .cv u'),sp=stg('.rw.just .cv em'),no=stg('.rw.just .cv b'),nm=(top?stg('.rw.just'):J).map(e=>e.querySelector('.a').getAttribute('aria-label')||e.querySelector('.a').textContent),bar=r.querySelector('.bar'),p=r.querySelector('.p'),n=+p.dataset.n,a=split(r.querySelector('.a')),c=r.querySelectorAll('.ch .b'),o=at(r),box=stg('.box')[0],spin={k:0};let last=-1;if(two)o.y=J.reduce((a,e)=>a+at(e).y,0)/J.length;
+// n등 맞히기의 마지막 묶음: 조명이 모이고, 숫자가 돌다가, 판이 열리며 터진다. 두 순위를 함께 열 때(duo)는 숫자 대신 남은 두 답이 서로 자리를 바꾸다가 동시에 열린다. 답은 2.33초에 드러난다
+function keyFx(t,F){
+    const r=stg('.rw.key')[0],J=F,rest=J.filter(e=>e!==r),two=rest.length,cv=stg('.rw.just .cv'),sl=stg('.rw.just .cv u'),sp=stg('.rw.just .cv em'),no=stg('.rw.just .cv b'),nm=J.map(e=>e.querySelector('.a').getAttribute('aria-label')||e.querySelector('.a').textContent),bar=r.querySelector('.bar'),p=r.querySelector('.p'),n=+p.dataset.n,a=split(r.querySelector('.a')),c=r.querySelectorAll('.ch .b'),o=at(r),box=stg('.box')[0],spin={k:0};let last=-1;if(two)o.y=J.reduce((a,e)=>a+at(e).y,0)/J.length;
     gsap.set(J,{zIndex:5});gsap.set(stg('.spot'),{'--cx':'960px','--cy':'540px','--rx':'2200px','--ry':'1500px'});
     spotTo(t,{x:o.x,y:o.y,rx:1080,ry:two?330:250},{duration:.8},0)
      .to(box,{scale:1.07,transformOrigin:`50% ${o.y-126}px`,duration:2.1,ease:'power2.in'},0)
-     .to(spin,{k:26,duration:2.05,ease:'power2.out',onUpdate(){const v=Math.floor(spin.k);if(v!==last){last=v;if(two)sp.forEach((e,i)=>e.textContent=nm[(v+i)%nm.length]);else sp[0].textContent=top?nm[v%nm.length]:10+Math.floor(Math.random()*80)+'%';gsap.fromTo(sp,{yPercent:-34,opacity:.35},{yPercent:0,opacity:1,duration:.1})}}},.1)
+     .to(spin,{k:26,duration:2.05,ease:'power2.out',onUpdate(){const v=Math.floor(spin.k);if(v!==last){last=v;if(two)sp.forEach((e,i)=>e.textContent=nm[(v+i)%nm.length]);else sp[0].textContent=10+Math.floor(Math.random()*80)+'%';gsap.fromTo(sp,{yPercent:-34,opacity:.35},{yPercent:0,opacity:1,duration:.1})}}},.1)
      .to(J,{keyframes:{x:[0,-5,6,-7,8,-9,9,0]},duration:.5,ease:'none'},1.62)
      .addLabel('hit',2.15).to([...no,...sp],{scale:2.4,opacity:0,duration:.28,ease:'power3.in',stagger:.03},'hit-=.2')
      .to(sl,{rotationY:100,transformPerspective:800,opacity:0,duration:.5,ease:'power3.in',stagger:{each:.028,from:'center'}},'hit-=.12').set(cv,{display:'none'},'hit+=.75')
@@ -64,10 +52,58 @@ function choreo(kind,q,cue={}){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset
      .from(bar,{scaleX:0,duration:.9,ease:'expo.out'},'hit+=.12')
      .from(a,{yPercent:-160,scale:1.7,opacity:0,rotation:()=>gsap.utils.random(-28,28),duration:.55,ease:'back.out(1.7)',stagger:.035},'hit+=.22')
      .add(num(p,0,n,'%',{duration:1.15,ease:'power4.out'}),'hit+=.3').from(p,{scale:2.1,opacity:0,transformOrigin:'100% 50%',duration:.7,ease:'expo.out'},'hit+=.3')
-     .from(c,{scale:0,y:120,duration:.6,ease:'back.out(2.6)',stagger:{each:.11,onStart(){const z=at(this.targets()[0]);ring(z.x,z.y,CREAM,.7)}}},'hit+=.95')
-     .call(()=>cue.end?.(),null,'hit+=3.4');
+     .from(c,{scale:0,y:120,duration:.5,ease:'back.out(2.6)',stagger:{each:.05,onStart(){const z=at(this.targets()[0]);ring(z.x,z.y,CREAM,.7)}}},'hit+=.7');
     rest.forEach(two=>{const p2=two.querySelector('.p'),c2=two.querySelectorAll('.ch .b');t.from(two.querySelector('.bar'),{scaleX:0,duration:.9,ease:'expo.out'},'hit+=.12').from(split(two.querySelector('.a')),{yPercent:120,opacity:0,duration:.5,ease:'back.out(2)',stagger:.035},'hit+=.22')
-     .add(num(p2,0,+p2.dataset.n,'%',{duration:1.15,ease:'power4.out'}),'hit+=.3');if(c2.length)t.from(c2,{y:-120,scale:.3,opacity:0,duration:.6,ease:'bounce.out',stagger:.07},'hit+=.95')});if(top)TL.add(t.timeScale(1.5),.3+stg('.rw.just:not(.key)').length*.85)}
+     .add(num(p2,0,+p2.dataset.n,'%',{duration:1.15,ease:'power4.out'}),'hit+=.3');if(c2.length)t.from(c2,{y:-120,scale:.3,opacity:0,duration:.5,ease:'bounce.out',stagger:.04},'hit+=.7')})}
+// 정답 공개의 박자(초). admin.html의 show()와 TALLY가 이 길이에 맞춰져 있다: 시작 .5, 한 줄 .6, 1·2등 뜸 .9+줄 수×.95, n등 맞히기 뜸 2.35, 공개 뒤 1.4초 머물고 점수 구간
+const BEAT={lead:.5,row:.6,hold:1.4};
+// 한 줄 열기: 판이 뒤집히고 막대가 뻗는다. 조 이름표는 위에서 떨어진다
+function flip(t,r,z){const bar=r.querySelector('.bar'),p=r.querySelector('.p'),a=split(r.querySelector('.a')),c=r.querySelectorAll('.ch .b');
+  t.call(()=>{r.classList.remove('shut');BG.kick(.2)},null,z).fromTo(r,{rotationX:-96,transformPerspective:900,transformOrigin:'50% 0%',filter:'brightness(1.5)'},{immediateRender:false,rotationX:0,filter:'brightness(1)',duration:.4,ease:'back.out(1.9)',clearProps:'transform,filter'},z)
+   .from(bar,{scaleX:0,duration:.6,ease:'expo.out'},z+.12).from(a,{yPercent:110,opacity:0,duration:.3,ease:'back.out(2)',stagger:.015},z+.12)
+   .add(num(p,0,+p.dataset.n,'%',{duration:.45}),z+.12).from(p,{scale:.5,duration:.35,ease:'back.out(3)'},z+.12);
+  if(c.length)t.from(c,{y:-120,scale:.3,opacity:0,rotation:-90,duration:.4,ease:'back.out(1.6)',stagger:.04},z+.25)}
+// 1·2등: 먼저 퍼센트만 아래 순위부터 차오르며 뜸을 들이고, 답은 한 번에 터진다. 돌려주는 값은 답이 드러나는 시각
+function tops(t,F,c){const ord=[...F].reverse(),box=stg('.box')[0],o=at(F[0]),hit=c+.15+ord.length*.95+.75;o.y=F.reduce((a,e)=>a+at(e).y,0)/F.length;
+  gsap.set(stg('.spot'),{'--cx':'960px','--cy':'540px','--rx':'2200px','--ry':'1500px'});
+  t.call(()=>F.forEach(r=>{r.classList.remove('shut');r.classList.add('hush')}),null,c).set(F,{zIndex:5},c);
+  spotTo(t,{x:o.x,y:o.y,rx:1080,ry:F.length>1?330:250},{duration:.6},c).to(box,{scale:1.06,transformOrigin:`50% ${o.y-126}px`,duration:hit-c,ease:'power2.in'},c);
+  ord.forEach((r,k)=>{const z=c+.15+k*.95,p=r.querySelector('.p'),n=+p.dataset.n;p.textContent='';
+    t.call(()=>BG.kick(.3),null,z).fromTo(r,{scale:1.04},{immediateRender:false,scale:1,duration:.45,ease:'back.out(2.4)'},z).from(r.querySelector('.bar'),{scaleX:0,duration:.85,ease:'power2.out'},z)
+     .add(num(p,0,n,'%',{duration:.85,ease:'power2.out'}),z).fromTo(p,{scale:1.5},{immediateRender:false,scale:1,duration:.5,ease:'back.out(2)'},z+.6)});
+  t.to(F,{keyframes:{x:[0,-5,6,-7,8,-9,9,0]},duration:.55,ease:'none'},hit-.6)
+   .call(()=>{F.forEach(r=>r.classList.remove('hush'));flash();shake(20);cannons(90);ring(o.x,o.y,CREAM,3)},null,hit)
+   .to(box,{scale:1,duration:.7,ease:'expo.out',clearProps:'transform'},hit).to(stg('.spot'),{opacity:0,duration:.7,ease:'power2.out'},hit+.05);
+  F.forEach((r,k)=>{const a=split(r.querySelector('.a')),ch=r.querySelectorAll('.ch .b');
+    t.fromTo(r,{scale:k?1.08:1.14},{immediateRender:false,scale:1,duration:.8,ease:'elastic.out(1.1,.45)',clearProps:'transform,zIndex'},hit)
+     .from(a,{yPercent:-160,scale:1.7,opacity:0,rotation:()=>gsap.utils.random(-28,28),duration:.5,ease:'back.out(1.7)',stagger:.03},hit+.04);
+    if(ch.length)t.from(ch,{scale:0,y:80,duration:.45,ease:'back.out(2.6)',stagger:.05},hit+.4)});
+  return hit}
+// 점수 구간: 순위판이 위로 접혀 한 줄로 올라가고, 얻은 점수가 떨어져 쌓인 뒤 순위가 바뀐 조가 서로를 앞지른다. 5초 안에 끝난다
+function tally(t,c,cue){const box=stg('.box')[0],C=stg('.cl15');if(!C.length){t.call(()=>cue.end?.(),null,c);return}
+  box.classList.remove('pre');const w=C.length>1?C[1].offsetLeft-C[0].offsetLeft:0,up=C.map(e=>e.querySelector('.up')),g=C.map(e=>e.querySelector('.g')),tt=C.map(e=>e.querySelector('.tt')),D=C.map(e=>e.dataset),by=[...C.keys()].sort((a,b)=>D[a].o-D[b].o),old=i=>(D[i].o-i)*w,hh=up.map(e=>e.style.height),s0=c+.4;
+  box.classList.add('pre');gsap.set(C,{x:old});gsap.set(stg('.rkn'),{opacity:0});gsap.set(up,{height:0});C.forEach((e,i)=>{tt[i].textContent=D[i].v-D[i].g+'점'});
+  t.to(stg('.board,.tug,.picks,.tail'),{y:-70,scaleY:.25,opacity:0,transformOrigin:'50% 0',duration:.36,ease:'power3.in',stagger:.02},c).call(()=>{box.classList.remove('pre');BG.kick(.6)},null,s0)
+   .from(stg('.strip>*'),{y:46,scale:.6,opacity:0,duration:.32,ease:'back.out(2)',stagger:.03},s0).from(stg('.cols15'),{y:90,opacity:0,duration:.4,ease:'power3.out'},s0)
+   .from(C.map(e=>e.querySelector('.was')),{scaleY:0,transformOrigin:'50% 100%',duration:.5,ease:'expo.out',stagger:.012},s0+.1);
+  by.forEach((i,k)=>{const z=s0+.5+k*.045,G=+D[i].g;if(!G){t.from(g[i],{opacity:0,y:-20,duration:.25},z);return}
+    t.from(g[i],{y:-240,scale:2,opacity:0,duration:.3,ease:'power3.in'},z).to(up[i],{height:hh[i],duration:.55,ease:'elastic.out(1,.6)'},z+.3).add(num(tt[i],D[i].v-G,+D[i].v,'점',{duration:.5}),z+.3)
+     .fromTo(C[i].querySelector('.b'),{scale:1},{keyframes:{scale:[1,1.35,1]},duration:.32},z+.3).call(()=>{const q=at(up[i]);ring(q.x,q.y-q.h/2,CREAM,.8)},null,z+.32)});
+  const S0=s0+.5+C.length*.045+.75,mv=[...C.keys()].filter(i=>+D[i].o!==i),ris=mv.filter(i=>+D[i].o>i).map(i=>C[i]);
+  if(mv.length){gsap.set(C,{zIndex:1});t.set(ris,{zIndex:4},S0).to(ris,{y:-30,scale:1.1,transformOrigin:'50% 100%',duration:.25,ease:'power2.out'},S0)
+    .to([...g,...tt],{opacity:0,duration:.15},S0+.1).to(C,{x:0,duration:.95,ease:'expo.inOut',stagger:{each:.015,from:'end'}},S0+.1).to([...g,...tt],{opacity:1,duration:.25},S0+1).to(ris,{y:0,scale:1,duration:.4,ease:'bounce.out',stagger:.02},S0+1.1)}
+  const E=S0+(mv.length?1.4:.1);t.fromTo(stg('.rkn'),{opacity:0,y:18},{opacity:1,y:0,duration:.3,stagger:.02,ease:'back.out(2)'},E)
+    .call(()=>{const q=at(C[0].querySelector('.st'));ring(q.x,q.y-q.h/2,PAL[2],1.6)},null,E).set(C,{clearProps:'transform,zIndex'},E+.6).call(()=>cue.end?.(),null,E+.6)}
+
+// cue: {hit, end, seq} 결과가 드러나는 순간과 연출이 끝난 뒤에 할 일, 순위판을 여는 순서. 연출 없이 그릴 때는 바로 한다
+function choreo(kind,q,cue={}){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset();if(!moving()||!kind){cue.hit?.();cue.end?.()}if(!moving())return;gsap.config({nullTargetWarn:false});TL=gsap.timeline();const t=TL;t.data=kind;
+  if(kind==='board'||kind==='duel')stg('.box')[0].classList.add('pre'); // 정답 공개는 순위판을 펼친 모습(pre)에서 시작하고, 점수 구간에서 최종 모습으로 바뀐다
+  if(kind==='board'){ // 순위판: 누르면 끝까지 간다. 아래 순위부터 한 줄씩 바로바로 열고, 마지막 묶음에서 뜸을 들인 뒤, 점수 구간으로 넘어간다
+    const R=stg('.rw'),G=cue.seq,F=G.at(-1).map(p=>R[p]);let c=BEAT.lead,hit;R.forEach(r=>r.querySelector('.cv')||r.classList.add('shut'));
+    t.from(stg('.rw .cv u'),{scaleY:0,duration:.3,ease:'back.out(2)',stagger:.012},0).from(stg('.rw .cv b,.rw .cv em'),{opacity:0,duration:.2},.2);
+    G.slice(0,-1).forEach(a=>{[...a].reverse().forEach((p,k)=>flip(t,R[p],c+k*.12));c+=BEAT.row});
+    if(q.target){const k=gsap.timeline();keyFx(k,F);t.add(k,c);hit=c+2.33}else hit=tops(t,F,c);
+    tally(t,hit+BEAT.hold,cue)}
   if(kind==='duel'){ // 5:5: 경계가 밀고 당기다 한쪽으로 쏠린다. 숫자는 경계를 그대로 따라간다
     const s=stg('.sd'),P=s.map(e=>e.querySelector('.p')),N=P.map(e=>+e.dataset.n),fin=parseFloat(s[0].style.getPropertyValue('--w')),w=s.findIndex(e=>e.classList.contains('win')),W=s[w],L=s[1-w],v={x:50},box=stg('.box')[0],ch=stg('.picks .b'),o={};
     const look=s.map(e=>{const c=getComputedStyle(e);return{backgroundColor:c.backgroundColor,color:c.color}}),put=()=>{s[0].style.width=`calc(${v.x}% - 6px)`;s[1].style.width=`calc(${100-v.x}% - 6px)`;P[0].textContent=Math.round(v.x)+'%';P[1].textContent=100-Math.round(v.x)+'%'};
@@ -80,38 +116,31 @@ function choreo(kind,q,cue={}){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset
      .to(W,{...look[w],duration:.22,ease:'none'},'hit').to(L,{...look[1-w],duration:.6},'hit').set(s,{clearProps:'backgroundColor,color'},'hit+=.7')
      .fromTo(P[w],{scale:1.2},{immediateRender:false,scale:1,duration:.9,ease:'elastic.out(1,.4)'},'hit').to(P[1-w],{scale:1,duration:.3},'hit')
      .fromTo(stg('.ok'),{scale:4,rotation:-24,opacity:0},{scale:1,rotation:0,opacity:1,duration:.45,ease:'back.out(1.6)'},'hit+=.5')
-     .call(()=>good.forEach(e=>e.classList.remove('off')),null,'hit+=.7').fromTo(good,{y:0},{keyframes:{y:[0,-46,0,-14,0]},duration:.7,stagger:.07,ease:'power1.inOut'},'hit+=.75')}
-  if(kind==='score'){ // 점수: 얻은 점수가 떨어져 쌓이고, 순위가 바뀐 조가 서로를 앞지른다
-    const C=stg('.cl15'),w=C.length>1?C[1].offsetLeft-C[0].offsetLeft:0,up=C.map(c=>c.querySelector('.up')),g=C.map(c=>c.querySelector('.g')),tt=C.map(c=>c.querySelector('.tt')),D=C.map(c=>c.dataset),by=[...C.keys()].sort((a,b)=>D[a].o-D[b].o),old=i=>(D[i].o-i)*w;
-    gsap.set(C,{x:old});gsap.set(stg('.rkn'),{opacity:0});C.forEach((c,i)=>{tt[i].textContent=D[i].v-D[i].g+'점'});
-    const hh=up.map(e=>e.style.height);gsap.set(up,{height:0});
-    t.from(C.map(c=>c.querySelector('.was')),{scaleY:0,transformOrigin:'50% 100%',duration:.7,ease:'expo.out',stagger:.02},.1);
-    by.forEach((i,k)=>{const s=.75+k*.07,G=+D[i].g;if(!G){t.from(g[i],{opacity:0,y:-20,duration:.3},s);return}
-      t.from(g[i],{y:-330,scale:2.2,opacity:0,duration:.5,ease:'power3.in'},s)
-       .to(up[i],{height:hh[i],duration:.75,ease:'elastic.out(1,.55)'},s+.5).add(num(tt[i],D[i].v-G,+D[i].v,'점',{duration:.8}),s+.5)
-       .fromTo(C[i].querySelector('.b'),{scale:1},{keyframes:{scale:[1,1.35,1]},duration:.4},s+.5)
-       .call(()=>{const z=at(up[i]);ring(z.x,z.y-z.h/2,CREAM,.9)},null,s+.52)});
-    const S0=.75+C.length*.07+1.25,mv=C.map((_,i)=>i).filter(i=>+D[i].o!==i),ris=mv.filter(i=>+D[i].o>i);
-    if(mv.length){gsap.set(C,{zIndex:1});t.set(ris.map(i=>C[i]),{zIndex:4},S0).to(ris.map(i=>C[i]),{y:-34,scale:1.1,transformOrigin:'50% 100%',duration:.35,ease:'power2.out'},S0)
-      .to([...g,...tt],{opacity:0,duration:.2},S0+.25).to([...g,...tt],{opacity:1,duration:.3},S0+1.25).to(C,{x:0,duration:1.25,ease:'expo.inOut',stagger:{each:.03,from:'end'}},S0+.2).to(ris.map(i=>C[i]),{y:0,scale:1,duration:.55,ease:'bounce.out',stagger:.03},S0+1.35)}
-    const E=S0+(mv.length?1.75:.1);t.fromTo(stg('.rkn'),{opacity:0,y:18},{opacity:1,y:0,duration:.4,stagger:.035,ease:'back.out(2)'},E)
-      .call(()=>{const z=at(C[0].querySelector('.st'));ring(z.x,z.y-z.h/2,PAL[2],1.6)},null,E).set(C,{clearProps:'transform,zIndex'},E+.9).call(()=>cue.end?.(),null,E+1)}
-  if(kind==='rank'||kind==='final'){ // 시상대: 아래 순위부터 훑고, 3등, 2등, 숨 고르고 1등
-    const pd=n=>stg('.pd.r'+n)[0],fin=kind==='final',rest=stg('.rest>div').reverse(),sp=stg('.spot')[0];
-    const rise=(e,pos,d,big)=>{const b=e.querySelector('b'),x=e.querySelector('.num'),i=e.querySelector('i');t.from(e,{yPercent:104,duration:d,ease:'power4.out'},pos).from(i,{opacity:0,y:30,duration:.35},pos+d*.55)
-      .from(b.matches('.cs')?[...b.children]:split(b),{yPercent:120,scale:big?2.6:1.5,opacity:0,rotation:()=>gsap.utils.random(-20,20),duration:.6,ease:'back.out(2)',stagger:.07},pos+d*.7).add(num(x,0,parseInt(x.textContent),'점',{duration:big?1.4:.9}),pos+d*.7).from(x,{opacity:0,duration:.3},pos+d*.7)};
-    t.from(rest,{x:-70,opacity:0,duration:.4,ease:'power3.out',stagger:.07},.2);let c=.3+rest.length*.07+.35;
-    const foc=(e,pos,rx)=>{const b=at(e);spotTo(t,{x:b.x,y:b.y,rx,ry:560},{duration:.6},pos)};
-    if(fin)gsap.set(sp,{'--cx':'960px','--cy':'540px','--rx':'2200px','--ry':'1500px'});
-    for(const n of[3,2])if(pd(n)){if(fin)foc(pd(n),c,430);rise(pd(n),c+(fin?.35:0),fin?.9:.65);c+=fin?1.75:.75}
-    const one=pd(1);if(fin){foc(one,c,560);const z=at(one);t.to(sp,{keyframes:{'--rx':['560px','500px','560px','480px','560px','450px']},duration:1.5,ease:'sine.inOut'},c+.6);c+=1.9;
-      rise(one,c,1.05,true);t.call(()=>{flash();shake(26);cannons(130);ring(z.x,420,PAL[2],5)},null,c+.5).to(sp,{opacity:0,duration:1.1},c+.6);
-      for(let k=1;k<=6;k++)t.call(()=>{burst(gsap.utils.random(200,1720),-30,34,{angle:270,v:26,spread:160,gravity:.75});if(k%2)cannons(40)},null,c+.6+k*.5);
-      t.to(one,{boxShadow:'0 0 90px 24px rgba(255,194,46,.8)',duration:.6,repeat:5,yoyo:true,ease:'sine.inOut'},c+1).call(()=>cue.end?.(),null,c+2.2)}
-    else{rise(one,c+.15,.9,true);t.call(()=>{const z=at(one);shake(10);burst(z.x,330,60,{v:60,spread:120})},null,c+.75).call(()=>cue.end?.(),null,c+1.9)}}
+     .call(()=>good.forEach(e=>e.classList.remove('off')),null,'hit+=.7').fromTo(good,{y:0},{keyframes:{y:[0,-46,0,-14,0]},duration:.7,stagger:.07,ease:'power1.inOut'},'hit+=.75');
+    tally(t,T+.12+.75+BEAT.hold,cue)}
+  if(kind==='rank'||kind==='final'){ // 순위: 아래 순위부터 이름표가 빠르게 훑고 올라온 뒤, 3등, 2등, 1등 카드가 차례로 올라와 후보 조 번호를 돌리다가 멈춘다. 1등은 가장 오래 뜸을 들인다
+    const fin=kind==='final',pd=n=>stg('.pd.r'+n)[0],rest=stg('.rest>div').reverse(),sp=stg('.spot')[0],P=[3,2,1].map(pd).filter(Boolean),cand=P.flatMap(e=>e.dataset.n.split(',')),one=pd(1);
+    t.from(rest,{rotationX:-90,transformPerspective:700,transformOrigin:'50% 0',opacity:0,duration:.32,ease:'back.out(1.8)',stagger:{each:.1,onStart(){BG.kick(.12)}}},.25);let c=.25+rest.length*.1+.45;
+    gsap.set(sp,{'--cx':'960px','--cy':'540px','--rx':'2200px','--ry':'1500px'});
+    P.forEach(e=>{const big=e===one,roll=(big?fin?3.2:2.1:fin?1.5:.95),cs=e.querySelector('.cs'),x=e.querySelector('.num'),sm=e.querySelector('small'),b=at(e),v={k:0};let was=-1;
+      // 가림판: 후보 조 번호가 돌아간다. 연출 중에만 붙였다가 뗀다
+      const cv=document.createElement('span'),ch=document.createElement('span');cv.className='spin';cv.append(ch);e.append(cv);gsap.set([cs,x,sm].filter(Boolean),{opacity:0}); // 등수 차이(sm)는 조금 뒤에 따로 나온다
+      const show=k=>{const n=cand[k%cand.length];ch.className='b '+tk(+n);ch.innerHTML=n+'<i>조</i>'};show(0);
+      spotTo(t,{x:b.x,y:b.y-(big?60:0),rx:big?620:470,ry:big?600:520},{duration:.45},c).from(e,{yPercent:104,duration:.5,ease:'back.out(1.3)'},c)
+       .to(v,{k:big?22:11,duration:roll,ease:big?'power2.out':'power1.out',onUpdate(){const k=Math.floor(v.k);if(k!==was){was=k;show(k);gsap.fromTo(ch,{yPercent:-40,opacity:.4},{yPercent:0,opacity:1,duration:.09})}}},c+.35);
+      if(big)t.to(sp,{keyframes:{'--rx':['620px','540px','620px','500px','620px','460px']},duration:roll,ease:'sine.inOut'},c+.35).to(e,{keyframes:{x:[0,-5,6,-7,8,-9,9,0]},duration:.5,ease:'none'},c+roll-.2);
+      const h=c+.35+roll;t.to(cv,{scale:1.8,opacity:0,duration:.22,ease:'power3.in'},h).call(()=>cv.remove(),null,h+.24).set([cs,x],{opacity:1},h+.1)
+       .from([...cs.children],{scale:big?3:2,opacity:0,rotation:()=>gsap.utils.random(-25,25),duration:.5,ease:'back.out(2)',stagger:.05},h+.1).add(num(x,0,parseInt(x.textContent),'점',{duration:big?1:.6}),h+.1)
+       .call(()=>{if(!big){shake(8);ring(b.x,b.y,CREAM,2);return}flash();shake(fin?26:18);cannons(fin?130:80);ring(b.x,b.y-40,PAL[2],5)},null,h+.1);
+      if(sm)t.fromTo(sm,{y:20,opacity:0},{y:0,opacity:.75,duration:.4,clearProps:'transform,opacity'},h+.9);c=h+(big?.6:fin?.9:.55)});
+    t.to(sp,{opacity:0,duration:.8},c-.4);
+    if(fin){for(let k=1;k<=6;k++)t.call(()=>{burst(gsap.utils.random(200,1720),-30,34,{angle:270,v:26,spread:160,gravity:.75});if(k%2)cannons(40)},null,c+k*.5);t.to(one,{boxShadow:'0 0 90px 24px rgba(255,194,46,.8)',duration:.6,repeat:5,yoyo:true,ease:'sine.inOut'},c+.4)}
+    t.call(()=>cue.end?.(),null,c+.5)}
 }
 /* 순위판: 답 글자는 모두 같은 자리에서 시작한다. 조 이름표가 줄 높이를 넘으면 줄여서 넣는다 */
-const fitRows=()=>stg('.rw.op').forEach(r=>{const ch=r.querySelector('.ch');ch.style.removeProperty('--d');if(ch.querySelector('.b'))for(let d=r.matches('.key')?62:54;d>=30&&(ch.scrollHeight>r.clientHeight-14||d>54);d-=4)ch.style.setProperty('--d',d+'px')});
-document.fonts?.addEventListener('loadingdone',()=>{if($('stage'))fitRows()});
+const fitRows=()=>{const box=stg('.box.sco:not(.pre)')[0];box?.classList.add('pre');stg('.rw.op').forEach(r=>{const ch=r.querySelector('.ch');ch.style.removeProperty('--d');if(ch.querySelector('.b'))for(let d=r.matches('.key')?62:54;d>=30&&(ch.scrollHeight>r.clientHeight-14||d>54);d-=4)ch.style.setProperty('--d',d+'px')});box?.classList.remove('pre')};
+// 점수 구간의 정답 한 줄: 한 줄에 다 들어갈 때까지 글자를 줄인다
+const fitStrip=()=>stg('.strip').forEach(e=>{const pre=e.parentElement.classList.contains('pre');e.parentElement.classList.remove('pre');for(let d=34;d>=18;d-=2){e.style.setProperty('--z',d+'px');if(e.scrollWidth<=e.clientWidth)break}e.parentElement.classList.toggle('pre',pre)});
+document.fonts?.addEventListener('loadingdone',()=>{if($('stage')){fitRows();fitStrip()}});
 // 15개 조가 모두 내면 장식과 요정이 함께 파도타기를 한다
 const surf=()=>{BG.wave();for(const k of[0,2170])stg('.ball').forEach((e,t)=>e.animate([{translate:'0 0'},{translate:'0 -34px'},{translate:'0 0'}],{duration:700,delay:k+(190+t*110)/1920*1500,easing:'ease-in-out'}))};
