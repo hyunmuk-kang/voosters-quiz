@@ -223,5 +223,5 @@ body.still *{animation:none!important;transition:none!important}
 .how{margin-top:44px;display:grid;grid-template-columns:repeat(4,1fr);gap:24px}.how div{border-radius:24px;min-height:500px;padding:38px 32px 36px;background:var(--k);color:var(--dark);text-align:left}.how i{display:block;font-style:normal;font-size:84px;font-weight:var(--bold);line-height:1}.how b{display:block;margin-top:20px;font-size:50px;font-weight:var(--bold);line-height:1.2;letter-spacing:-.04em}.how p{margin-top:16px;font-size:34px;font-weight:var(--semi);line-height:1.38;letter-spacing:-.03em}
 .hang .jo{font-size:.6em}
 .q .aim{display:inline-block;margin-left:24px;padding:4px 24px 6px;border-radius:99px;background:var(--c0);color:var(--cream);font-style:normal;font-size:.72em;vertical-align:.1em}.pb .aim{margin-top:10px;background:var(--c0);color:var(--cream)}
-/* 제목 글꼴 시안 */
+/* 제목 글꼴(주아) */
 .disp :is(.tl b,.ask,.q,.call,.clock,.cho b,.how b,.how i,.pd b,.pd i,.rw .a,.lob p,.sd .nm,.pb h2,.pb .opt,.pb .hi,.cry){font-family:var(--disp);font-weight:400;letter-spacing:-.01em}

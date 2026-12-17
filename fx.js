@@ -1,7 +1,7 @@
 const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LOGO='img/logo-w.png',N=15;
-// 제목 글꼴. 주소에 ?font=jua, dohyeon, blackhan을 붙이면 바꿔 볼 수 있다. 정해지면 FONT의 기본값만 고친다
-const FONTS={jua:'Jua',dohyeon:'Do Hyeon',blackhan:'Black Han Sans'},FONT=FONTS[new URLSearchParams(location.search).get('font')||''];
+// 제목 글꼴은 주아(12/17 확정). 주소에 ?font=dohyeon, blackhan, pretendard를 붙이면 다른 글꼴로 볼 수 있다
+const FONTS={jua:'Jua',dohyeon:'Do Hyeon',blackhan:'Black Han Sans'},FONT=FONTS[new URLSearchParams(location.search).get('font')||'jua'];
 if(FONT){const l=document.createElement('link');l.rel='stylesheet';l.href='https://fonts.googleapis.com/css2?family='+FONT.replace(/ /g,'+')+'&display=swap';document.head.append(l);document.documentElement.classList.add('disp');document.documentElement.style.setProperty('--disp',`"${FONT}",Pretendard,sans-serif`)}
 const tk=n=>'k'+teamC(n)+' p'+teamP(n); // 조마다 자기 색과 무늬가 있다
 // 답 입력: 보기를 크게 띄운다. 보기마다 색(o0~o6)이 다르고 휴대폰 버튼, 순위판 막대도 같은 색을 쓴다. 괄호 안의 설명은 작은 글씨로 내린다
