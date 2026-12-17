@@ -44,21 +44,26 @@ const ICON={
  clock:ci(24,20,13,PAL[0])+ci(76,20,13,PAL[0])+ci(50,54,40,PAL[0])+ci(50,54,30,CREAM)+ln('M50 36V54L63 62',INK,7),
  heart:fl('M50 90C8 60 4 38 12 24C22 8 42 12 50 30C58 12 78 8 88 24C96 38 92 60 50 90Z',PAL[0]),
  crown:fl('M8 84L2 26L28 50L50 10L72 50L98 26L92 84Z',PAL[2])+rr(8,74,84,14,4,'#e39a00')+ci(50,62,7,PAL[0])+ci(27,64,5,CREAM)+ci(73,64,5,CREAM)};
-const PSET={67131:['p8','p20','p13','clock'],30602:['p18','p3','scoot','p4'],68662:['p21','p7','p10','p22'],68815:['p19','p3','p16','spark'],34853:['p22','p6','p22','p6'],36861:['p17','p9','spark','heart'],93811:['p1','p15','p5','spark'],47415:['p12','p14','p2','p11']},setNo=t=>[...t].reduce((a,c)=>(a*131+c.charCodeAt())%99991,7);
+const PSET={67131:['p8','p20','p13','clock'],30602:['p18','p3','scoot','p4'],68662:['p21','p7','p10','p22'],68815:['p19','p3','p16','spark'],34853:['p22','p6','p22','p6'],36861:['p17','p9','spark','heart'],93811:['p1','p15','p5','spark'],47415:['p12','p14','p2','p11'],64193:['p22','p11','p3','spark']},setNo=t=>[...t].reduce((a,c)=>(a*131+c.charCodeAt())%99991,7);
 const teamC=n=>(Math.max(1,n)-1+2*Math.floor((Math.max(1,n)-1)/5))%5; // 조 색. 다섯 조마다 두 칸씩 밀어 카드가 세로 줄무늬가 되지 않게 한다
+// 조 요정: 색 다섯 가지에 무늬 세 가지를 곱해 열다섯 조가 모두 다르다. DEEP은 바탕색 위에 얹는 무늬 색
+const teamP=n=>Math.floor((Math.max(1,n)-1)/5)%3,CNAME=['빨간색','분홍색','노란색','하늘색','민트색'],PNAME=['줄무늬','물방울무늬','체크무늬'],DEEP=[CREAM,'#d6336c','#e8590c','#1c5fd6','#0a7a50'],teamName=n=>CNAME[teamC(n)]+' '+PNAME[teamP(n)];
+const PT={},teamPat=n=>{const c=teamC(n),p=teamP(n),k=c*3+p;if(PT[k])return PT[k];const o=document.createElement('canvas');o.width=o.height=48;const x=o.getContext('2d');x.fillStyle=DEEP[c];
+  if(p===0)x.fillRect(0,0,48,21);else if(p===1)for(const a of[12,36]){x.beginPath();x.arc(a,a,9.5,0,7);x.fill()}else{x.fillRect(0,0,24,24);x.fillRect(24,24,24,24)}
+  const q=x.createPattern(o,'repeat');q.setTransform(new DOMMatrix().scale(p?.32:.27));return PT[k]=q};
 /* 꼬마 요정(시안 A). d는 보는 쪽(1 오른쪽, -1 왼쪽). 그 사이 값이면 몸을 돌리는 중이라 정면을 보며 모자 끝이 앞으로 넘어온다. 끝이 꺾인 큰 모자, 흰 방울, 종 모양 옷, 점 눈. 발끝이 (0,0)이고 키는 약 125.
    o: c 옷 색, sk 피부, run 걸음, amp 보폭, al·ar 팔 각도(0 아래, 3.1 위), lean 기울기, tilt 고개, sq 눌림, up 바닥에서 뜬 높이,
    hat·hup 모자 끝이 뒤·위로 처진 정도(몸을 늦게 따라가는 값은 troupe가 계산한다), face smile|wow|sad|laugh, wink, blink */
 const SKIN=['#ffd9b8','#f3bd92','#c98a5e','#8f5b3c'],mid=(a,b,v)=>Math.max(a,Math.min(b,v));
 // 손의 위치(요정 기준). 팔을 들수록 얼굴 바깥으로 벌어진다. 손에 드는 물건은 모두 이 값을 쓴다
 const hand=(m,a)=>{const t=a<1.5?.45+a*.7:1.5+(a-1.5)*.5,l=21+5*mid(0,1,(a-1.5)/.8);return[m*(11+Math.sin(t)*l),-45+Math.cos(t)*l]};
-function elf(g,x,y,k,d,o){const c=PAL[(o.c||0)%5],sk=SKIN[(o.sk||0)%4],sq=o.sq||0,P=Math.PI,f=o.face||'smile',amp=o.amp||0,run=o.run||0,walk=Math.min(1,Math.abs(amp)*2.5),t=Math.min(1,Math.abs(d)),am=((o.al??.4)+(o.ar??.4))/2,al=am+((o.al??.4)-am)*t,ar=am+((o.ar??.4)-am)*t,
+function elf(g,x,y,k,d,o){const c=PAL[(o.tm?teamC(o.tm):o.c||0)%5],pt=o.tm&&teamPat(o.tm),dye=()=>{g.fillStyle=c;g.fill();if(pt){g.fillStyle=pt;g.fill()}},sk=SKIN[(o.sk||0)%4],sq=o.sq||0,P=Math.PI,f=o.face||'smile',amp=o.amp||0,run=o.run||0,walk=Math.min(1,Math.abs(amp)*2.5),t=Math.min(1,Math.abs(d)),am=((o.al??.4)+(o.ar??.4))/2,al=am+((o.al??.4)-am)*t,ar=am+((o.ar??.4)-am)*t,
     dot=(X,Y,R,col)=>{g.fillStyle=col;g.beginPath();g.arc(X,Y,R,0,7);g.fill()},line=(w,col,...p)=>{g.lineWidth=w;g.strokeStyle=col;g.beginPath();g.moveTo(p[0],p[1]);p.length>4?g.quadraticCurveTo(p[2],p[3],p[4],p[5]):g.lineTo(p[2],p[3]);g.stroke()};
   g.save();g.translate(x,y-(o.up||0));g.scale(k*(d<0?-1:1)*(.88+.12*t)*(1+sq),k*(1-sq));g.rotate((o.lean||0)*t);g.lineCap='round';g.lineJoin='round';
   // 다리: 서 있을 때는 발끝이 바깥을, 걸을 때는 둘 다 앞을 본다. 걸을수록 두 다리가 가운데로 모여 앞뒤로만 벌어진다
   for(const m of[-1,1]){const toe=m>0?1:mid(-1,1,walk*2.6-1),lift=Math.max(0,-Math.cos(run)*m)*5*Math.min(1,amp*1.6);g.save();g.translate(m*(7-5*walk),-22);g.rotate(Math.sin(run)*amp*m);g.fillStyle=CREAM;g.fillRect(-3.5,-4,7,20-lift);g.translate(0,-lift);g.scale(toe,1);g.fillStyle=c;g.beginPath();g.moveTo(-4,15);g.lineTo(3,15);g.lineTo(12,20);g.quadraticCurveTo(13.5,22,11,22);g.lineTo(-4,22);g.closePath();g.fill();g.restore()}
-  const arm=(m,a)=>{const[hx,hy]=hand(m,a);line(9,c,m*10,-46,hx,hy);dot(hx,hy,5.4,sk)},coat=()=>{g.fillStyle=c;g.beginPath();g.moveTo(-10,-56);g.lineTo(10,-56);g.quadraticCurveTo(14,-48,21,-24);g.quadraticCurveTo(0,-17,-21,-24);g.quadraticCurveTo(-14,-48,-10,-56);g.fill()};
-  coat();arm(-1,al);arm(1,ar);
+  const arm=(m,a)=>{const[hx,hy]=hand(m,a);line(9,c,m*10,-46,hx,hy);dot(hx,hy,5.4,sk)},coat=()=>{g.beginPath();g.moveTo(-10,-56);g.lineTo(10,-56);g.quadraticCurveTo(14,-48,21,-24);g.quadraticCurveTo(0,-17,-21,-24);g.quadraticCurveTo(-14,-48,-10,-56);dye()};
+  coat();if(o.tm){dot(0,-36,10.5,CREAM);g.save();g.translate(0,-35.4);g.scale(d<0?-1:1,1);g.fillStyle=INK;g.font='800 14px Pretendard,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(o.tm,0,0);g.restore()}arm(-1,al);arm(1,ar);
   g.save();g.translate(0,-55);g.rotate((o.tilt||0)*t);g.translate(0,55);
   g.fillStyle=sk;for(const m of[-1,1]){g.beginPath();g.moveTo(m*19,-79);g.lineTo(m*33,-81);g.quadraticCurveTo(m*29,-69,m*19,-66);g.fill()}
   g.beginPath();g.moveTo(-22,-89);g.lineTo(22,-89);g.lineTo(22,-70);g.quadraticCurveTo(22,-54,7,-54);g.lineTo(-7,-54);g.quadraticCurveTo(-22,-54,-22,-70);g.fill();
@@ -66,7 +71,7 @@ function elf(g,x,y,k,d,o){const c=PAL[(o.c||0)%5],sk=SKIN[(o.sk||0)%4],sq=o.sq||
   g.save();g.translate(E2-2,0);g.fillStyle=INK;if(f==='wow'){g.beginPath();g.ellipse(2,-62,3.4,4.3,0,0,7);g.fill()}else if(f==='laugh'){g.beginPath();g.moveTo(-4.5,-66);g.lineTo(8.5,-66);g.bezierCurveTo(8.5,-55,-4.5,-55,-4.5,-66);g.fill()}else if(f==='sad')line(2.6,INK,-2,-60,2,-65,6,-60);else line(2.6,INK,-3.2,-64.5,2,-58.5,7.2,-64.5);g.restore();
   // 모자: 한 덩어리로 접힌 고깔. 꺾인 모서리와 방울만 늦게 따라온다
   const hx=(-34-6*Math.sin(o.hat||0))*t,hy=-98+mid(-9,9,o.hup||0),qx=-6*Math.sin(o.hat||0)*.45,F=(a,b)=>a+(b-a)*t,qy=(hy+98)*.5;
-  g.fillStyle=c;g.beginPath();g.moveTo(-23,-87);g.lineTo(F(-2.5,-1),-125.5);g.lineTo(F(2.5,4),-124);g.lineTo(24,-87);g.fill();g.beginPath();g.moveTo(-23,-87);g.lineTo(F(-11,-15),-108);g.lineTo(F(-7,-26+qx),-105+qy);g.lineTo(hx+2,hy);g.lineTo(hx-2,hy-3);g.lineTo(F(-6,-31+qx),-111+qy);g.quadraticCurveTo(F(-6,-30+qx),-114+qy,F(-5,-27+qx),-115+qy);g.lineTo(F(-2.5,-1),-125.5);g.quadraticCurveTo(2*t,-126.5,F(2.5,4),-124);g.lineTo(24,-87);g.closePath();g.fill();
+  g.beginPath();g.moveTo(-23,-87);g.lineTo(F(-2.5,-1),-125.5);g.lineTo(F(2.5,4),-124);g.lineTo(24,-87);dye();g.beginPath();g.moveTo(-23,-87);g.lineTo(F(-11,-15),-108);g.lineTo(F(-7,-26+qx),-105+qy);g.lineTo(hx+2,hy);g.lineTo(hx-2,hy-3);g.lineTo(F(-6,-31+qx),-111+qy);g.quadraticCurveTo(F(-6,-30+qx),-114+qy,F(-5,-27+qx),-115+qy);g.lineTo(F(-2.5,-1),-125.5);g.quadraticCurveTo(2*t,-126.5,F(2.5,4),-124);g.lineTo(24,-87);g.closePath();dye();
   g.fillStyle=CREAM;g.beginPath();g.moveTo(-24,-90);g.quadraticCurveTo(0,-100,24,-90);g.bezierCurveTo(30,-87,28,-80,23,-82);g.quadraticCurveTo(0,-90,-23,-82);g.bezierCurveTo(-28,-80,-30,-87,-24,-90);g.fill();dot(hx,hy,6.8,CREAM);
   g.restore();g.restore()}
 /* 요정 배우들. 이름표(id)마다 자세를 기억해 두고 팔·고개·높이를 부드럽게 이어 그린다. 어떤 장면이 자세를 갑자기 바꿔도 튀지 않는다.
@@ -78,15 +83,36 @@ const troupe=()=>{const S={};let n=0;return{tick(){n++},draw(id,g,x,y,k,d,o,dt){
   const q={...o,hat:s.hat,hup:s.hup};for(const p in SOFT)q[p]=s[p];q.up=s.up+(o.bob||0);elf(g,x,y,k,d,q);return q}}};
 const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now_='ready',id='',qi=0;const sp={},glow=[],R=(a,b)=>a+Math.random()*(b-a),rnd=n=>Math.floor(Math.random()*n),pick=a=>a[rnd(a.length)],to=(a,b,r)=>a+(b-a)*Math.min(1,fdt*r),ease=u=>{u=mid(0,1,u);return u*u*(3-2*u)};
   // 단계별 구성: 옆 장식, 큰 장식, 전구 줄, 아래에서 노는 줄, 글 둘레를 도는 줄, 빠르기
-  const M={ready:[1,1,1,1,0,1],question:[0,0,1,0,1,1],talk:[0,0,1,1,0,.9],answer:[0,0,1,1,0,.9],teams:[1,0,1,1,0,.85],reveal:[1,0,1,1,0,.95],score:[1,0,1,1,0,1.1],rank:[1,0,1,1,0,1.2],final:[1,0,1,1,0,1.6],wall:[0,0,1,1,0,.8]};
+  const M={lobby:[1,0,1,0,0,1],guide:[1,0,1,1,0,.9],ready:[1,1,1,1,0,1],question:[0,0,1,0,1,1],answer:[0,0,1,1,0,.9],reveal:[1,0,1,1,0,.95],score:[1,0,1,1,0,1.1],rank:[1,0,1,1,0,1.2],final:[1,0,1,1,0,1.6],wall:[0,0,1,1,0,.8]};
   const w=[1,1,1,1,0],tw=[1,1,1,1,0],E=troupe(),cast=(name,x,y,k,d,o)=>E.draw(name,g,x,y,k,d,o,fdt);
   // 매달린 것: [x, 줄 길이, 크기, 그림(-1은 그네 타는 요정), 색, 시작 화면에만]. 요정 그네 아래에는 장식이 하나 더 달린다
   const hang=[[50,256,68,0,0],[102,72,.76,-1,2,0,6,4,224],[1862,290,68,5,3],[1818,94,.76,-1,4,0,3,0,204],[238,62,98,3,0,1],[338,44,60,2,4,1],[448,48,.7,-1,1,1],[1474,40,66,5,4,1],[1582,50,92,7,2,1],[1694,40,74,0,3,1]].map((a,i)=>({a,f:a[2]===68?.4:a[2]===.76?.75:1,an:0,v:0,ph:i*1.7,q:mid(3.2,8,900/(a[1]+110))}));
   let gust=0,blow=0; // 바람: 하나의 바람이 왼쪽에서 오른쪽으로 훑고 지나가며 모두를 같은 방향으로 민다
   // 질문 화면의 글자 자리. 둘레를 도는 장식이 글자에서 40px 안으로 들어오면 작아져 사라진다
   let words=[],wordT=0;const clear=(x,y,r)=>{let d=999;for(const b of words)d=Math.min(d,Math.hypot(Math.max(b.x-x,0,x-b.x-b.w),Math.max(b.y-y,0,y-b.y-b.h)));return ease((d-r-40)/60)};
-  const conf=[...Array(64)].map(()=>({x:0,y:R(-80,1080),c:rnd(6),s:R(9,17),v:R(50,120),ph:R(0,7),r:R(0,7),q:rnd(3)}));const place=c=>{const u=Math.random();c.x=u<.4?R(0,330):u<.8?R(1590,1920):R(330,1590);c.mid=c.x>330&&c.x<1590};conf.forEach(place);
-  const G0=1066;
+  const G0=1066,team=i=>(qi*8+i)%N+1; // 바닥에 나오는 여덟 조는 문제마다 바뀐다
+  /* 입장 화면: 들어온 조의 요정이 무대를 돌아다니며 자기 조 구호를 외친다. 앞(아래)에 있을수록 크게 그린다 */
+  const folk=[];let says=[],sayT=0,cry={};
+  function guests(on,words={}){cry=words;if(now_!=='lobby')return;
+    for(const n of on)if(!folk.some(m=>m.n===n)){const s=n%2?1:-1;folk.push({n,x:s>0?-90:2010,y:R(720,1020),tx:R(200,1720),ty:R(720,1020),d:s,f:s,v:0,vx:0,vy:0,ph:0,gait:0,roll:0,k:1,cool:9,age:0,wait:0,last:0,w:''})}
+    for(const m of folk){const w=words[m.n]||'';if(w!==m.w){m.w=w;m.due=!!w;if(w)sayT=0}}
+    if(still()){folk.forEach((m,i)=>{m.x=180+(i%5)*390;m.y=720+Math.floor(i/5)*150});paint()}}
+  function roam(dt){sayT-=dt;says=says.filter(s=>(s.t+=dt)<s.len&&s.m.w);
+    if(sayT<=0&&says.length<3){const m=folk.filter(m=>m.w&&m.x>60&&m.x<1860&&!says.some(s=>s.m===m||Math.abs(s.m.x-m.x)<520&&Math.abs(s.m.y-m.y)<300)).sort((a,b)=>(b.due?1:0)-(a.due?1:0)||a.last-b.last)[0];if(m){says.push({m,t:0,len:3.4});m.due=false;m.last=tick+.01;sayT=.8}}
+    for(const m of folk){m.cool+=dt;m.age+=dt;m.wait-=dt;const talk=says.some(s=>s.m===m),dx=m.tx-m.x,dy=m.ty-m.y,D=Math.hypot(dx,dy);let ax=0,ay=0;
+      if(D<26||m.age>12){m.tx=R(130,1790);m.ty=R(700,1035);m.age=0;m.wait=R(.4,2)}
+      if(!talk&&m.wait<=0){const V=m.x<60||m.x>1860?190:105;ax=dx/D*V;ay=dy/D*V*.6}
+      if(!talk)for(const o of folk)if(o!==m){const ex=m.x-o.x,ey=(m.y-o.y)*2,q=Math.hypot(ex,ey)||1;if(q<205){const z=(205-q)/205*140;ax+=ex/q*z;ay+=ey/q*z*.5}}
+      const h=Math.min(1,dt*4);m.vx+=(ax-m.vx)*h;m.vy+=(ay-m.vy)*h;m.x+=m.vx*dt;m.y=mid(690,1040,m.y+m.vy*dt);const S=Math.hypot(m.vx,m.vy);m.v=S<12?0:S;if(Math.abs(m.vx)>22&&Math.sign(m.vx)!==m.d&&m.cool>.8){m.d=Math.sign(m.vx);m.cool=0}m.k=1.2+(m.y-690)/355*.5;gaits(m,dt)}}
+  const font=()=>getComputedStyle(document.body).getPropertyValue('--disp')||'Pretendard,sans-serif';
+  // 말풍선. (x,y)는 꼬리 끝. side가 있으면 그쪽 옆으로 펼친다
+  function bubble(x,y,t,n,u,z=42,side=0){if(u<.02)return;g.save();g.font=`800 ${z}px ${font()}`;const w=g.measureText(t).width+z*1.3,h=z*1.85,X=side?side*(w/2-14):mid(w/2+16,1904-w/2,x)-x;g.translate(x,y);g.scale(u,u);g.lineJoin='round';g.lineWidth=12;g.strokeStyle=PAL[teamC(n)];g.fillStyle=CREAM;
+    g.beginPath();g.roundRect(X-w/2,-h-20,w,h,h*.42);g.moveTo(-13,-22);g.lineTo(0,0);g.lineTo(13,-22);g.stroke();g.beginPath();g.roundRect(X-w/2,-h-20,w,h,h*.42);g.fill();g.beginPath();g.moveTo(-13,-24);g.lineTo(0,0);g.lineTo(13,-24);g.fill();g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';g.fillText(t,X,-h/2-18);g.restore()}
+  const popU=(t,len)=>ease(t*5)*(1-ease((t-len+.25)*4));
+  function lobby(T){for(const m of[...folk].sort((a,b)=>a.y-b.y)){const s=Math.sin(m.ph),say=says.find(s=>s.m===m),f=Math.sin(m.f*Math.PI/2),q=(T*1.9+m.n*.3)%1,o={id:'folk'+m.n,tm:m.n,sk:m.n%4,run:m.ph,amp:m.gait,al:.55+s*m.gait*.9,ar:.55-s*m.gait*.9,bob:-(1-Math.cos(m.gait*s))*22*m.k,blink:blink(T,m.n),lean:m.v?.04:0};
+      if(say)Object.assign(o,{al:2.6+Math.sin(T*9)*.3,ar:2.6-Math.sin(T*9)*.3,up:4*20*q*(1-q),face:'laugh',lean:0});
+      shade(m.x,m.y+1,28*m.k,o.up);const r=cast('folk'+m.n,m.x,m.y,m.k,f,o);m.top=m.y-r.up-134*m.k}
+    for(const s of says)bubble(s.m.x,s.m.top,s.m.w,s.m.n,popU(s.t,s.len))}
   /* 바닥의 요정들. 왼쪽부터 선 차례가 바뀌지 않으므로 서로 겹치거나 밀치지 않는다.
      앞이 막히면 속도를 줄여 서고, 손을 흔든 뒤 천천히 돌아선다. 한 번 돌아서면 2.4초 안에는 다시 돌지 않는다 */
   const REST=2.4,crew=['roll','star','star','juggle','gift','walk','sneak','walk'].map((job,i)=>({job,i,c:(i*2+1)%5,sk:i%4,k:.8+.05*(i%3),o:(i*3)%8,p:(i+3)%5,sp:job==='sneak'?34:R(48,66),x:0,v:0,d:1,f:1,act:'go',t:1,cool:9,age:0,ph:0,gait:0,roll:0}));
@@ -142,10 +168,10 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
      for(const m of crew)if(!m.saw&&Math.abs(m.x-X)<190&&(m.act==='go'||m.act==='look')&&m.job!=='star'){m.saw=1;act(m,'wave',1.8)}},end(){crew.forEach(m=>m.saw=0)}}};
   function play(n){const G=GAG[n];if(!G||gag||G.ok&&!G.ok())return false;gag={n,t:0,s:{}};turnNo++;G.start(gag.s);return true}
   function gags(dt){if(gag){gag.t+=dt;if(gag.t>GAG[gag.n].len){GAG[gag.n].end?.();gag=null;rest=R(3.5,6)}return}rest-=dt;if(rest>0||busy()||hush>0)return;
-    if(now_==='ready')play(turnNo%2?'bulb':'tile')||play('bulb');else if(rode!==qi&&now_===['teams','score'][qi%2]&&lay==='floor'&&w[3]>.9&&chat<.05){rode=qi;play('ride')}}
+    if(now_==='ready')play(turnNo%2?'bulb':'tile')||play('bulb');else if(rode!==qi&&now_==='rank'&&lay==='floor'&&w[3]>.9&&chat<.05){rode=qi;play('ride')}}
   function stop(){if(gag)GAG[gag.n].end?.();gag=null}
   // 바닥의 한 명을 그린다. 순서는 자세를 정하고, 물건을 손에 맞춰 얹는다
-  function one(m,g0,T){const i=m.i,s=Math.sin(m.ph),walkUp=-(1-Math.cos(m.gait*s))*22*m.k,f=Math.sin(m.f*Math.PI/2),o={id:'crew'+i,c:m.c,sk:m.sk,run:m.ph,amp:m.gait,al:.55+s*m.gait*.9,ar:.55-s*m.gait*.9,bob:walkUp,blink:blink(T,i),lean:Math.abs(m.v)>90?.1:.03*Math.min(1,Math.abs(m.v)/40)};let spin=0;const a=m.age,d=f;
+  function one(m,g0,T){const i=m.i,s=Math.sin(m.ph),walkUp=-(1-Math.cos(m.gait*s))*22*m.k,f=Math.sin(m.f*Math.PI/2),o={id:'crew'+i,tm:team(i),sk:m.sk,run:m.ph,amp:m.gait,al:.55+s*m.gait*.9,ar:.55-s*m.gait*.9,bob:walkUp,blink:blink(T,i),lean:Math.abs(m.v)>90?.1:.03*Math.min(1,Math.abs(m.v)/40)};let spin=0;const a=m.age,d=f;
     const jump=(h,per,n=99)=>{const q=a/per;if(q<n){const u=q%1;o.up=4*h*u*(1-u);o.sq=u<.1||u>.92?.06:-.02}};
     if(m.act==='hop'){jump(24,.56,Math.round(m.t/.56+a/.56));o.al=o.ar=2.4;o.face='laugh'}
     else if(m.act==='wave'||m.act==='greet'){o.ar=2.4+Math.sin(a*8)*.45;o.wink=a>.4&&a<.9;o.tilt=.07}
@@ -169,12 +195,11 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
     return q}
   function star_(q,g0,T){const a=crew[holder],b=crew[3-holder],P=m=>{const h=palm(m.x,g0,m.k,Math.sin(m.f*Math.PI/2),q[m.i],1);return[h[0]+8*m.f,h[1]-22]},A=P(b),B=P(a),u=ease(toss);put(1,2,A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u-90*u*(1-u)*(toss<1?4:0)*.6,42*(fall>=0?held:1),T*1.2)}
   function paint(){const k=cv.width/1920,T=tick;E.tick();g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,1920,1080);
-    // 초록 위 초록 햇살이 천천히 돈다
-    g.save();g.translate(960,540);g.rotate(T*.04);g.fillStyle='rgba(120,255,190,.045)';for(let i=0;i<14;i++){g.beginPath();g.moveTo(0,0);const a=i*Math.PI/7;g.lineTo(1300*Math.cos(a),1300*Math.sin(a));g.lineTo(1300*Math.cos(a+.224),1300*Math.sin(a+.224));g.fill()}g.restore();
-    for(const c of conf){g.save();g.globalAlpha=c.mid?.4:c.x>160&&c.x<1760?.45+.5*Math.max(w[1],w[4]):.95;g.translate(c.x+Math.sin(T*1.3+c.ph)*26,c.y);g.rotate(c.r+T*.8);g.scale(1,Math.cos(T*2.4+c.ph));g.fillStyle=c.c===5?CREAM:PAL[c.c];c.q===0?(g.beginPath(),g.arc(0,0,c.s*.5,0,7),g.fill()):g.fillRect(-c.s/2,-c.s*(c.q===1?.5:.22),c.s,c.s*(c.q===1?1:.44));g.restore()}
-    // 질문 둘레를 도는 장식: 전구 줄과 두 요정 가까이에서는 작아져 사라졌다가 지나가면 다시 커진다
+    // 초록 위 초록 햇살. 어지럽지 않게 멈춰 있다
+    g.save();g.translate(960,540);g.fillStyle='rgba(120,255,190,.045)';for(let i=0;i<14;i++){g.beginPath();g.moveTo(0,0);const a=i*Math.PI/7;g.lineTo(1300*Math.cos(a),1300*Math.sin(a));g.lineTo(1300*Math.cos(a+.224),1300*Math.sin(a+.224));g.fill()}g.restore();
+    // 질문 둘레에 놓인 장식(제자리에서 조금씩만 흔들린다): 전구 줄과 두 요정 가까이에서는 작아져 사라졌다가 지나가면 다시 커진다
     if(w[4]>.01&&(w[4]<.97||T-wordT>.5)){const a=hook.words?.()||[];if(a.length)words=a;wordT=T}
-    if(w[4]>.01)for(let i=0;i<16;i++){const a=i*Math.PI/8+T*.1,h=Math.abs(Math.sin(Math.PI*(beat*.5+i*.5))),x=960+856*Math.cos(a),y=585+430*Math.sin(a),s=clear(x,y,i%2?43:56)*ease((y-165)/90)*ease((Math.min(Math.hypot(x-150,(y-930)*.8),Math.hypot(x-1770,(y-930)*.8))-165)/80);put([1,0,3,2,5,6,7,4][i%8],(i*2)%5,x,y,(i%2?80:104)*w[4]*s*(1+.07*h),Math.sin(T*1.2+i)*.35)}
+    if(w[4]>.01)for(let i=0;i<16;i++){const a=i*Math.PI/8+.2,h=Math.abs(Math.sin(Math.PI*(beat*.5+i*.5))),x=960+856*Math.cos(a),y=585+430*Math.sin(a),s=clear(x,y,i%2?43:56)*ease((y-165)/90)*ease((Math.min(Math.hypot(x-150,(y-930)*.8),Math.hypot(x-1770,(y-930)*.8))-165)/80);put([1,0,3,2,5,6,7,4][i%8],(i*2)%5,x,y,(i%2?80:104)*w[4]*s*(1+.07*h),Math.sin(T*1.2+i)*.35)}
     if(w[2]>.01){const dy=-150*(1-w[2]);
       for(const h of hang){const[x,len,s,kk,p,only,k2,p2,l2]=h.a,V=only?w[1]:w[0];if(V<.01)continue;const y0=wire(x)+dy,L=len*V-(1-V)*140;g.save();g.translate(x,y0);g.rotate(-h.an);g.strokeStyle='rgba(255,246,227,.5)';g.lineWidth=2.5;
         if(kk<0){const[hx]=hand(1,2.3),r=hx*s,F=L+118*s;g.beginPath();for(const m of[-1,1]){g.moveTo(m*r*.9,wire(x+m*r)-wire(x));g.lineTo(m*r,F)}if(k2!=null){g.moveTo(0,F);g.lineTo(0,F+l2-30)}g.stroke();if(k2!=null)put(k2,p2,0,F+l2,66,Math.sin(T*.7+h.ph)*.3);g.lineCap='round';g.lineWidth=9;g.strokeStyle=PAL[(p+2)%5];g.beginPath();g.moveTo(-r-6,F+3);g.lineTo(r+6,F+3);g.stroke();g.lineCap='butt';
@@ -184,7 +209,9 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
       const n=Math.floor(beat*1.6);for(let i=0;i<bulbs.length;i++){const b=bulbs[i],y=wire(b.x)+dy,out=dead&&dead.i===i&&!dead.on&&(dead.t>.9||Math.sin((dead.t||0)*40)>0),on=!out&&(timed()?(i+.5)/bulbs.length<prog:(i+n)%3===0||dead?.i===i);if(on){g.globalAlpha=timed()?.6+.4*Math.sin(T*2.4-i*.5):1;g.drawImage(glow[b.c],b.x-75,y+20-75,150,150);g.globalAlpha=1}g.fillStyle='#05190f';g.fillRect(b.x-6,y-3,12,11);g.globalAlpha=on?1:out?1:.62;g.fillStyle=out?'#3c4f45':PAL[b.c];g.beginPath();g.ellipse(b.x,y+21,11.5,16,0,0,7);g.fill();g.globalAlpha=on?.95:.35;g.fillStyle=CREAM;g.beginPath();g.ellipse(b.x-4,y+16,2.6,5,.3,0,7);g.fill();g.globalAlpha=1}}
     if(w[3]>.01){const g0=G0+170*(1-w[3]);if(lay==='box')box(g0,T);else{const q={};for(let i=0;i<live();i++)q[i]=one(crew[i],g0,T);star_(q,g0,T)}}
     const B=Math.max(w[1],w[4]);if(B>.01)big(1066+330*(1-B),T);
+    if(now_==='lobby')lobby(T);
     if(chat>.01)talk(G0+190*(1-chat),T);
+    if(now_==='guide'&&w[3]>.9&&!busy()){const n=live(),L=4.2,j=Math.floor(T/L)*3%n,m=crew[j],t=cry[team(j)];if(t&&m.x>60&&m.x<1860)bubble(m.x,G0-140*m.k,t,team(j),popU(T%L,3.2),34)}
     // 화면 옆에서 빼꼼
     if(peek.u>.004){const u=ease(peek.u),X=peek.s>0?-64+55*u:1984-55*u;cast('peek',X,peek.y,1.02,peek.s,{id:'peek',c:peek.c,sk:peek.c,al:.4,ar:2.5+Math.sin(T*7)*.4,lean:.3*u,wink:Math.sin(T*2)>.7})}
     tops.forEach((t,i)=>crown(t,i,T));if(gag)GAG[gag.n].draw(gag.s,gag.t)}
@@ -206,39 +233,39 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
   // 이야기 나누기: 둘씩 네 무리가 마주 보고 이야기한다. 주제 그림이 든 말풍선은 두 요정 사이에 뜨고, 말하는 쪽이 번갈아 바뀐다
   const PAIR=[285,735,1185,1635],joy=Array(8).fill(0);
   function talk(g2,T){const L=PSET[id];PAIR.forEach((cx,p)=>{const t=T*.5+p*.37,n=Math.floor(t),u=t%1,who=(n+p)%2,glad=joy[p*2]>0||joy[p*2+1]>0||wave>=0;
-      for(let j=0;j<2;j++){const i=p*2+j,x=cx+(j?124:-124),d=j?-1:1,on=j===who&&!glad,k=.9+.05*((i*2)%3),o={id:'talk'+i,c:(i*2+1)%5,sk:(i+p)%4,al:.5,ar:on?1.25+Math.sin(T*5)*.3:.55,lean:on?.05:.02,tilt:on?Math.sin(T*4)*.05:.05+.05*Math.sin(T*3+i),blink:blink(T,i),up:on?Math.abs(Math.sin(T*3.2))*4:0,face:on?'laugh':'smile'};
+      for(let j=0;j<2;j++){const i=p*2+j,x=cx+(j?124:-124),d=j?-1:1,on=j===who&&!glad,k=.9+.05*((i*2)%3),o={id:'talk'+i,tm:team(i),sk:(i+p)%4,al:.5,ar:on?1.25+Math.sin(T*5)*.3:.55,lean:on?.05:.02,tilt:on?Math.sin(T*4)*.05:.05+.05*Math.sin(T*3+i),blink:blink(T,i),up:on?Math.abs(Math.sin(T*3.2))*4:0,face:on?'laugh':'smile'};
         if(joy[i]>0){const q=(1.5-joy[i])/.6%1;Object.assign(o,{up:4*24*q*(1-q),al:2.4+Math.sin(T*7)*.4,ar:2.4-Math.sin(T*7)*.4,face:'laugh',lean:0})}
         if(wave>=0){const z0=(wave-x/1920*1.5)/.7;for(const z of[z0,z0-3.1])if(z>0&&z<1)Object.assign(o,{up:4*38*z*(1-z),al:3,ar:3,face:'laugh',lean:0})}
         shade(x,g2+1,30,o.up);cast('talk'+i,x,g2,k,d,o)}
       const q=glad?0:ease(u*7)*(1-ease((u-.9)*10));if(q<.02)return;const m=who?1:-1,Y=g2-104;g.save();g.translate(cx,Y);g.scale(q,q);g.lineJoin='round';g.lineWidth=9;g.strokeStyle=CREAM;g.fillStyle='#0b3325';
       g.beginPath();g.moveTo(m*38,6);g.lineTo(m*70,26);g.lineTo(m*28,30);g.fill();g.stroke();g.beginPath();g.ellipse(0,0,54,45,0,0,7);g.stroke();g.fill();g.beginPath();g.moveTo(m*36,6);g.lineTo(m*65,24);g.lineTo(m*27,28);g.fill();
       if(L)pic(L[(n+p)%L.length],0,0,62,Math.sin(T*3)*.08);else{g.fillStyle=CREAM;for(let j=-1;j<2;j++){g.beginPath();g.arc(j*18,0,5.5,0,7);g.fill()}}g.restore()})}
-  // 이야기 단계에서는 둘씩 이야기하고, 답 입력 단계에서는 바닥에서 놀며 환호한다. 전구는 지난 시간만큼 켜진다
-  const timed=()=>now_==='talk'||now_==='answer';
-  function clock(t,total){const was=phase;if(!timed())phase='';else{prog=total>0?mid(0,1,1-t/total):1;phase=now_==='talk'?'chat':'play'}if(phase!==was){tw[3]=phase==='chat'?0:M[now_][3];if(phase==='play')rest=1.2}return phase!==was}
+  // 답을 받는 동안 처음에는 둘씩 이야기하고, 20초가 남으면 바닥에서 뛰어다니며 재촉한다. 전구는 지난 시간만큼 켜진다
+  const timed=()=>now_==='answer';
+  function clock(t,total){const was=phase;if(!timed())phase='';else{prog=total>0?mid(0,1,1-t/total):1;phase=t>20?'chat':'play'}if(phase!==was){tw[3]=phase==='chat'?0:M[now_][3];if(phase==='play')rest=1.2}return phase!==was}
   /* 5:5: 경계 바로 아래에서 네 명씩 큰 선물 상자를 서로 민다. 상자는 화면의 경계를 따라가되, 튀지 않게 빠르기에 한도를 둔다.
      결과가 나오면 이긴 쪽은 만세를 하고, 진 쪽은 주저앉아 숨을 고른 뒤 함께 박수를 친다 */
-  function box(g0,T){const t=winT;for(let s=0;s<2;s++)for(let j=3;j>=0;j--){const D=s?-1:1,x=bx-D*(112+j*88)-D*14*off,o={id:'push'+s+j,c:(s*2+j*2+(s?3:0))%5,sk:(j+s)%4,al:1.35,ar:1.35,lean:.2,run:T*4.2+j*1.4,amp:.3,blink:blink(T,j+s*4),face:j===1?'wow':'smile'};
+  function box(g0,T){const t=winT;for(let s=0;s<2;s++)for(let j=3;j>=0;j--){const D=s?-1:1,x=bx-D*(112+j*88)-D*14*off,o={id:'push'+s+j,tm:team(s*4+j),sk:(j+s)%4,al:1.35,ar:1.35,lean:.2,run:T*4.2+j*1.4,amp:.3,blink:blink(T,j+s*4),face:j===1?'wow':'smile'};
       if(win>=0){const a=t-j*.08;if(s===win){const q=(a*1.5+10)%1;Object.assign(o,{lean:0,amp:.1,up:t<4.5?4*34*q*(1-q):0,al:2.6+Math.sin(T*8+j)*.3,ar:2.6+Math.sin(T*8+j+1)*.3,face:'laugh'})}else{const sit=ease(a*2.4)*(1-ease((a-3)/.7));Object.assign(o,{lean:-.12*sit,run:Math.PI/2,amp:1.25*sit,bob:-15*sit*.9,al:a>3.4?1.35+Math.sin(T*9)*.35:.5,ar:a>3.4?1.35+Math.sin(T*9)*.35:.5,face:a<.9?'wow':'smile'})}}
       shade(x,g0+1,25,o.up||0);cast('push'+s+j,x,g0,.84,D,o)}
     shade(bx,g0+1,62);put(4,win>=0?3:0,bx,g0-58+(win>=0?0:Math.abs(Math.sin(T*4.2))*-2),124,win>=0?Math.sin(T*4)*.04:(vx_*.0004))}
   let vx_=0,off=0,peek={t:4,s:1,y:800,u:0,c:0,on:false};
   // 1등 조의 요정: 시상대 뒤에서 올라와 서고(점수 화면에서는 글자 위에서 점점 커지고, pop), 왕관이 내려와 씌워진다
-  function crown(p,i,T){const u=ease((topT-i*.25)/.8),q=mid(0,1,(topT-i*.25-.9)/.6);if(u<=0)return;const k=p.k*(p.pop?u:1),b=q*q*(3-2*q),o=cast('top'+i,p.x,p.y+(p.pop?0:132*k*(1-u)),k,i%2?-1:1,{id:'top'+i,c:p.c,sk:(p.c+1)%4,al:q>=1?2.5+Math.sin(T*5)*.3:.6,ar:q>=1?2.5-Math.sin(T*5)*.3:.6,up:q>=1?Math.abs(Math.sin(T*3.2))*7*k:0,face:q>=1?'laugh':'smile'});if(q>0)pic('crown',p.x+(i%2?-1:1)*k,p.y-o.up-(121+70*(1-b))*k,40*k*Math.min(1,q*3),Math.sin(T*2.5)*.05*b)}
+  function crown(p,i,T){const u=ease((topT-i*.25)/.8),q=mid(0,1,(topT-i*.25-.9)/.6);if(u<=0)return;const k=p.k*(p.pop?u:1),b=q*q*(3-2*q),o=cast('top'+i,p.x,p.y+(p.pop?0:132*k*(1-u)),k,i%2?-1:1,{id:'top'+i,tm:p.tm,sk:p.tm%4,al:q>=1?2.5+Math.sin(T*5)*.3:.6,ar:q>=1?2.5-Math.sin(T*5)*.3:.6,up:q>=1?Math.abs(Math.sin(T*3.2))*7*k:0,face:q>=1?'laugh':'smile'});if(q>0)pic('crown',p.x+(i%2?-1:1)*k,p.y-o.up-(121+70*(1-b))*k,40*k*Math.min(1,q*3),Math.sin(T*2.5)*.05*b);const t=cry[p.tm];if(t&&!p.pop&&q>=1){const L=i===0?-1:i===tops.length-1?1:0;if(L)bubble(p.x+L*50*k,p.y-38*k,t,p.tm,ease((topT-i*.25-1.6)*4),34,L)}}
   function loop(now){raf=requestAnimationFrame(loop);if(still()||document.hidden){last=now;return}const dt=fdt=mid(.001,.05,(now-last)/1000);last=now;up*=Math.exp(-dt*1.1);e=to(e,te+up,1.6);tick+=dt*(.5+.5*Math.min(1.6,e));beat+=dt*(1.05+.6*e);
     if(want!==lay&&w[3]<.03)setup();for(let i=0;i<5;i++)w[i]=to(w[i],i===3&&(want!==lay||chat>.05)?0:tw[i],5);
     party=Math.max(0,party-dt);held=to(held,party>0||fall>=0&&fall<4?0:1,8);hush=Math.max(0,hush-dt);chat=to(chat,phase==='chat'&&w[3]<.05&&w[4]<.2?1:0,5);for(let i=0;i<8;i++)joy[i]=Math.max(0,joy[i]-dt);hurry=mid(0,1,hurry+(hurryOn&&now_==='answer'?dt:-dt)*1.6);if(fall>=0&&(fall+=dt)>5)fall=-1;if(wave>=0&&(wave+=dt)>4.6)wave=-1;if(win>=0)winT+=dt;if(tops.length)topT+=dt;
     // 옆에서 빼꼼 내다보는 요정: 다른 장면이 쉬고 있을 때만 나온다
     const free=w[0]>.5&&w[1]<.5&&!gag;peek.t-=dt;if(peek.t<0){peek.on=!peek.on&&free;peek.t=peek.on?3.2:R(5,9);if(peek.on){peek.s=Math.random()<.5?1:-1;peek.y=R(770,880);peek.c=rnd(5)}}peek.u=mid(0,1,peek.u+(peek.on&&w[0]>.5?dt:-dt)*1.5);
-    if(lay!=='box')prep?part(dt):walk(dt);if(bound&&lay==='box'){const b=bound();if(b){vx_=to(vx_,mid(-420,420,(mid(500,1420,b)-bx)*3.5),7);bx+=vx_*dt}}else vx_=0;off=to(off,win>=0?1:0,4);gags(dt);
+    if(now_==='lobby')roam(dt);if(lay!=='box')prep?part(dt):walk(dt);if(bound&&lay==='box'){const b=bound();if(b){vx_=to(vx_,mid(-420,420,(mid(500,1420,b)-bx)*3.5),7);bx+=vx_*dt}}else vx_=0;off=to(off,win>=0?1:0,4);gags(dt);
     blow=to(blow,.22+gust,1.5);gust*=Math.exp(-dt*.8);for(const h of hang){const z=T_(h.a[0]);h.v+=(-h.q*h.an-1.1*h.v+z*blow*h.f)*Math.min(dt,.034);h.an+=h.v*Math.min(dt,.034)}
-    for(const c of conf){c.y+=c.v*dt*(.5+.8*e);if(c.y>1100){c.y=-20;place(c)}}paint()}
+    paint()}
   const T_=x=>.45+.75*Math.sin(tick*1.25-x*.0016)+.2*Math.sin(tick*.53-x*.0008);let hurryOn=false;
   const fit=()=>{const r=cv.getBoundingClientRect(),n=Math.max(640,Math.min(1920,Math.round(r.width*Math.min(2,devicePixelRatio||1))));if(n!==W){W=n;cv.width=n;cv.height=Math.round(n*9/16);paint()}};
   const near=(x,ok=()=>true)=>crew.slice(0,live()).filter(m=>m.job!=='star'&&!m.say&&m.goal==null&&ok(m)).sort((a,b)=>Math.abs(a.x-x)-Math.abs(b.x-x))[0];
-  return{start(c){cv=c;g=c.getContext('2d');sprites();fit();new ResizeObserver(fit).observe(c);raf=requestAnimationFrame(loop)},hook,wire,gag:play,
+  return{start(c){cv=c;g=c.getContext('2d');sprites();fit();new ResizeObserver(fit).observe(c);raf=requestAnimationFrame(loop)},hook,wire,gag:play,guests,
     // q: {id, qi, duel}. 문제 주제(id)는 질문을 공개한 뒤에만 온다
-    mode(s,q={}){const first=!BG.on;BG.on=1;stop();now_=s;id=q.id?setNo(q.id):'';qi=q.qi||0;want=s==='ready'?'ready':s==='reveal'&&q.duel?'box':'floor';const m=M[s]||M.ready;for(let i=0;i<5;i++)tw[i]=m[i];te=m[5];phase='';clock(q.left||0,q.total||0);rest=s==='ready'?3.5:s==='score'?7:2.5;hurryOn=false;tops=[];topT=0;fall=wave=-1;prep=null;if(s==='ready')rode=-1;win=-1;winT=0;bound=null;if(want==='box'&&lay!=='box')bx=960;crew.forEach(m=>{m.say=null;m.goal=null});
+    mode(s,q={}){const first=!BG.on;BG.on=1;stop();if(s==='lobby'&&now_!=='lobby'||q.clean){folk.length=0;says=[]}now_=s;id=q.id?setNo(q.id):'';qi=q.qi||0;want=s==='ready'?'ready':s==='reveal'&&q.duel?'box':'floor';const m=M[s]||M.ready;for(let i=0;i<5;i++)tw[i]=m[i];te=m[5];phase='';clock(q.left||0,q.total||0);rest=s==='ready'?3.5:s==='score'?7:2.5;hurryOn=false;tops=[];topT=0;fall=wave=-1;prep=null;if(s==='ready')rode=-1;win=-1;winT=0;bound=null;if(want==='box'&&lay!=='box')bx=960;crew.forEach(m=>{m.say=null;m.goal=null});
       if(first||!lay){setup();for(let i=0;i<5;i++)w[i]=tw[i]}if(still()&&cv){if(want!==lay)setup();for(let i=0;i<5;i++)w[i]=tw[i];fdt=0;chat=phase==='chat'?1:0;hurry=0;peek.u=0;paint()}else if(first)chat=phase==='chat'?1:0},
     time(t,total){const c=clock(t,total);if(still()&&cv&&timed()){if(c){w[3]=tw[3];chat=phase==='chat'?1:0}fdt=0;paint()}},
     pace(v){te=v},party(s=2.5){party=Math.max(party,s);hush=s+2.5},
@@ -254,14 +281,13 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
     crown(a){tops=a;topT=0;if(still()&&cv){topT=9;fdt=0;paint()}}}})();
 /* 휴대폰 배경: 위에는 전구 줄에 매단 그네를 타는 우리 조 요정, 빈 화면에서는 아래에 큰 요정이 나와 논다.
    PBG.set({team, big, mood}) mood: idle | quiet | happy | sad */
-const PBG=(()=>{let cv,g,W=0,H=0,k=1,s={team:0,big:false,mood:'idle'},u=0,last=0,dt=0;const E=troupe(),R=n=>Math.random()*n,cf=[...Array(16)].map(()=>({x:R(1),y:R(1),c:Math.floor(R(5)),v:.03+R(.04),p:R(7)}));
+const PBG=(()=>{let cv,g,W=0,H=0,k=1,s={team:0,big:false,mood:'idle'},u=0,last=0,dt=0;const E=troupe();
   function fit(){const r=cv.getBoundingClientRect();k=Math.min(2,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*k;cv.height=H*k;dt=0;paint(performance.now()/1000)}
   function paint(T){if(!W)return;E.tick();g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);const c=teamC(s.team),sk=(s.team||1)%4,wire=x=>{const q=(x%(W/2))/(W/2);return 5+4*q*(1-q)*15},happy=s.mood==='happy',blink=T%3.3<.12;
-    for(const f of cf){const x=f.x<.5?f.x*36:W-(1-f.x)*36,y=((f.y+T*f.v)%1)*H;g.save();g.translate(x+Math.sin(T+f.p)*5,y);g.rotate(T+f.p);g.globalAlpha=.75;g.fillStyle=PAL[f.c];g.fillRect(-4,-2.5,8,5);g.restore()}
-    if(u<.98){const a=Math.sin(T*1.7)*.1,z=.56,F=75-100*u,r=hand(1,2.3)[0]*z;g.save();g.translate(W/2,0);g.rotate(a);g.strokeStyle='rgba(255,246,227,.55)';g.lineWidth=1.5;g.beginPath();for(const m of[-1,1]){g.moveTo(m*r*.9,4);g.lineTo(m*r,F)}g.stroke();g.lineCap='round';g.lineWidth=5;g.strokeStyle=PAL[(c+2)%5];g.beginPath();g.moveTo(-r-3,F+2);g.lineTo(r+3,F+2);g.stroke();E.draw('swing',g,0,F-1,z,1,{c,sk,al:2.3,ar:2.3,amp:.1,run:T*2,lean:-Math.cos(T*1.7)*.08,face:'laugh',blink},dt);g.restore()}
+    if(u<.98){const a=Math.sin(T*1.7)*.1,z=.56,F=75-100*u,r=hand(1,2.3)[0]*z;g.save();g.translate(W/2,0);g.rotate(a);g.strokeStyle='rgba(255,246,227,.55)';g.lineWidth=1.5;g.beginPath();for(const m of[-1,1]){g.moveTo(m*r*.9,4);g.lineTo(m*r,F)}g.stroke();g.lineCap='round';g.lineWidth=5;g.strokeStyle=PAL[(c+2)%5];g.beginPath();g.moveTo(-r-3,F+2);g.lineTo(r+3,F+2);g.stroke();E.draw('swing',g,0,F-1,z,1,{tm:s.team,c,sk,al:2.3,ar:2.3,amp:.1,run:T*2,lean:-Math.cos(T*1.7)*.08,face:'laugh',blink},dt);g.restore()}
     const n=Math.floor(T*(happy?4:2)),m=Math.round(W/30);g.strokeStyle='#05190f';g.lineWidth=2;g.lineCap='butt';g.beginPath();for(let x=0;x<=W;x+=6)g[x?'lineTo':'moveTo'](x,wire(x));g.stroke();
     for(let i=0;i<m;i++){const x=(i+.5)*W/m,y=wire(x);g.fillStyle='#05190f';g.fillRect(x-2.5,y-1,5,4);g.globalAlpha=(i+n)%3?.5:1;g.fillStyle=PAL[i%5];g.beginPath();g.ellipse(x,y+8.5,4.6,6.6,0,0,7);g.fill();g.globalAlpha=1}
-    if(u>.02){const z=Math.min(1.75,H/440),y=H-12+(1-u)*260,q=(T*(happy?1.5:.9))%1,h=4*q*(1-q),o={c,sk,blink,tilt:Math.sin(T*1.5)*.06,al:.5,ar:2.4+Math.sin(T*6)*.35,face:'smile',wink:Math.sin(T*.9)>.8};
+    if(u>.02){const z=Math.min(1.75,H/440),y=H-12+(1-u)*260,q=(T*(happy?1.5:.9))%1,h=4*q*(1-q),o={tm:s.team,c,sk,blink,tilt:Math.sin(T*1.5)*.06,al:.5,ar:2.4+Math.sin(T*6)*.35,face:'smile',wink:Math.sin(T*.9)>.8};
       if(happy)Object.assign(o,{up:h*32,al:2.6+Math.sin(T*8)*.3,ar:2.6-Math.sin(T*8)*.3,face:'laugh'});else if(s.mood==='sad')Object.assign(o,{al:.2,ar:.2,face:'sad',tilt:.14+Math.sin(T*1.6)*.04,wink:0});else if(s.mood==='quiet')Object.assign(o,{al:.5,ar:1.9,face:'wow',wink:0,up:h*3});else o.up=h*8;
       g.fillStyle='rgba(3,20,13,.34)';g.beginPath();g.ellipse(W/2,y+1,30*z,6*z,0,0,7);g.fill();E.draw('big',g,W/2,y,z,1,o,dt)}}
   function loop(t){requestAnimationFrame(loop);if(document.hidden||document.body.classList.contains('still')||t-last<30)return;dt=Math.min(.1,(t-last)/1000);last=t;u+=((s.big?1:0)-u)*Math.min(1,dt*7);paint(t/1000)}
