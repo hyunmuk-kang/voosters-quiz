@@ -17,8 +17,9 @@
 /* 본문 공통 */
 .gd .gd-c{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding-top:10px}
 .gd .gd-mid{align-items:center;text-align:center}.gd .gd-mid .gd-k{align-self:center}
-.gd .gd-two{flex-direction:row;align-items:center;justify-content:space-between;gap:70px}
-.gd .gd-l{flex:1;min-width:0}.gd .gd-r{flex:none}
+/* 2~5장은 꼬리표와 제목이 늘 같은 높이에서 시작한다(장을 넘겨도 튀지 않게). 가운데 정렬은 1·6장만 */
+.gd .gd-two{flex-direction:row;align-items:flex-start;justify-content:space-between;gap:70px;padding-top:44px}
+.gd .gd-l{flex:1;min-width:0}.gd .gd-r{flex:none;align-self:center}.gd .gd-l>.gd-k{display:block;width:fit-content}
 .gd .gd-k{display:inline-block;align-self:flex-start;padding:8px 30px 10px;border-radius:99px;background:rgba(8,39,28,.7);box-shadow:inset 0 0 0 3px var(--c2);color:var(--c2);font-size:38px;font-weight:var(--bold);line-height:1.2}
 .gd .gd-k.gd-hot{background:var(--c0);color:var(--cream);box-shadow:none}
 .gd .gd-t{margin-top:26px;font-family:var(--gd-disp);font-weight:400;font-size:108px;line-height:1.16;letter-spacing:-.01em;text-shadow:0 5px 0 rgba(8,39,28,.45)}
@@ -50,9 +51,9 @@
 .gd .gd-vote em{position:relative;font-style:normal;font-size:44px;font-weight:var(--bold);letter-spacing:-.03em}
 .gd .gd-vote div:first-child em{color:var(--dark)}
 
-/* 4장: 배점표 */
-.gd-p4 .gd-c{justify-content:flex-start;padding-top:34px}
-.gd-p4 .gd-t{font-size:92px;margin-top:20px}
+/* 4장: 배점표. 5:5 카드는 본론인 점수 막대보다 먼저 보이지 않게 어두운 바탕으로 낮춘다 */
+.gd-p4 .gd-c{justify-content:flex-start;padding-top:44px}
+.gd-p4 .gd-t{font-size:92px;white-space:nowrap}
 .gd .gd-pts{margin-top:34px;display:flex;gap:44px;align-items:stretch}
 .gd .gd-bars{flex:1;display:grid;gap:14px}
 .gd .gd-bars div{display:flex;align-items:center;gap:26px;height:92px}
@@ -61,11 +62,11 @@
 .gd .gd-bars u{display:block;height:100%;width:var(--w);background:var(--k);border-radius:22px;transform-origin:0 50%;animation:gd-grow .7s cubic-bezier(.2,.8,.2,1) calc(var(--d)*.11s + .3s) both}
 .gd .gd-bars em{flex:none;width:190px;text-align:right;font-style:normal;font-family:var(--gd-disp);font-size:88px;line-height:1;color:var(--k);font-variant-numeric:tabular-nums;white-space:nowrap}
 .gd .gd-bars em small{font-size:.48em;margin-left:4px;color:var(--cream)}
-.gd .gd-duel{flex:none;width:520px;border-radius:32px;background:var(--cream);color:var(--dark);padding:34px 40px 38px;display:flex;flex-direction:column;justify-content:center}
+.gd .gd-duel{flex:none;width:520px;border-radius:32px;background:rgba(8,39,28,.72);box-shadow:inset 0 0 0 4px rgba(255,246,227,.3);color:var(--cream);padding:34px 40px 38px;display:flex;flex-direction:column;justify-content:center}
 .gd .gd-duel em{align-self:flex-start;padding:8px 28px 10px;border-radius:99px;background:var(--c0);color:var(--cream);font-style:normal;font-family:var(--gd-disp);font-size:46px;line-height:1.15}
 .gd .gd-duel p{margin-top:28px;font-size:44px;font-weight:var(--semi);line-height:1.3;letter-spacing:-.03em}
 .gd .gd-duel b{display:block;margin-top:18px;font-family:var(--gd-disp);font-weight:400;font-size:60px;line-height:1.24}
-.gd .gd-duel mark{color:var(--c0);font-size:1.3em}
+.gd .gd-duel mark{color:var(--c2);font-size:1.3em}
 
 /* 5장: 보너스 문제 */
 .gd-p5 .gd-t{font-size:96px}

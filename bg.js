@@ -86,25 +86,26 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
   const M={lobby:[1,0,1,0,0,1],guide:[1,0,1,1,0,.9],ready:[1,1,1,1,0,1],question:[0,0,1,0,1,1],answer:[0,0,1,1,0,.9],reveal:[1,0,1,1,0,.95],score:[1,0,1,1,0,1.1],rank:[1,0,1,1,0,1.2],final:[1,0,1,1,0,1.6],wall:[0,0,1,1,0,.8]};
   const w=[1,1,1,1,0],tw=[1,1,1,1,0],E=troupe(),cast=(name,x,y,k,d,o)=>E.draw(name,g,x,y,k,d,o,fdt);
   // 매달린 것: [x, 줄 길이, 크기, 그림(-1은 그네 타는 요정), 색, 시작 화면에만]. 요정 그네 아래에는 장식이 하나 더 달린다
-  const hang=[[50,256,68,0,0],[102,72,.76,-1,2,0,6,4,224],[1862,290,68,5,3],[1818,94,.76,-1,4,0,3,0,204],[238,62,98,3,0,1],[338,44,60,2,4,1],[448,48,.7,-1,1,1],[1474,40,66,5,4,1],[1582,50,92,7,2,1],[1694,40,74,0,3,1]].map((a,i)=>({a,f:a[2]===68?.4:a[2]===.76?.75:1,an:0,v:0,ph:i*1.7,q:mid(3.2,8,900/(a[1]+110))}));
+  const hang=[[50,256,68,0,0],[102,72,.76,-1,2,0,6,4,150],[1862,290,68,5,3],[1818,94,.76,-1,4,0,3,0,130],[238,62,98,3,0,1],[338,44,60,2,4,1],[448,48,.7,-1,1,1],[1474,40,66,5,4,1],[1582,50,92,7,2,1],[1694,40,74,0,3,1]].map((a,i)=>({a,f:a[2]===68?.4:a[2]===.76?.75:1,an:0,v:0,ph:i*1.7,q:mid(3.2,8,900/(a[1]+110))}));
   let gust=0,blow=0; // 바람: 하나의 바람이 왼쪽에서 오른쪽으로 훑고 지나가며 모두를 같은 방향으로 민다
   // 질문 화면의 글자 자리. 둘레를 도는 장식이 글자에서 40px 안으로 들어오면 작아져 사라진다
   let words=[],wordT=0;const clear=(x,y,r)=>{let d=999;for(const b of words)d=Math.min(d,Math.hypot(Math.max(b.x-x,0,x-b.x-b.w),Math.max(b.y-y,0,y-b.y-b.h)));return ease((d-r-40)/60)};
   const G0=1066,team=i=>(qi*8+i)%N+1; // 바닥에 나오는 여덟 조는 문제마다 바뀐다
   /* 입장 화면: 들어온 조의 요정이 무대를 돌아다니며 자기 조 구호를 외친다. 앞(아래)에 있을수록 크게 그린다 */
-  const folk=[];let says=[],sayT=0,cry={};
+  const folk=[],TOP=790;let says=[],sayT=0,cry={},stillN=0,stillT=0; // TOP: 돌아다니는 자리의 위쪽 끝. 맨 위 요정의 말풍선이 조 이름표 줄을 가리지 않는 높이다
   function guests(on,words={}){cry=words;if(now_!=='lobby')return;
-    for(const n of on)if(!folk.some(m=>m.n===n)){const s=n%2?1:-1;folk.push({n,x:s>0?-90:2010,y:R(720,1020),tx:R(200,1720),ty:R(720,1020),d:s,f:s,v:0,vx:0,vy:0,ph:0,gait:0,roll:0,k:1,cool:9,age:0,wait:0,last:0,w:''});popS=s;popT=Math.min(popT,.25)}
+    for(const n of on)if(!folk.some(m=>m.n===n)){const s=n%2?1:-1;folk.push({n,x:s>0?-90:2010,y:R(TOP+10,1020),tx:R(200,1720),ty:R(TOP+10,1020),d:s,f:s,v:0,vx:0,vy:0,ph:0,gait:0,roll:0,k:1,cool:9,age:0,wait:0,last:0,w:''});popS=s;popT=Math.min(popT,.25)}
     for(const m of folk){const w=words[m.n]||'';if(w!==m.w){m.w=w;m.due=!!w;if(w)sayT=0}}
-    if(still()){folk.forEach((m,i)=>{m.x=180+(i%5)*390;m.y=720+Math.floor(i/5)*150});paint()}}
+    // 움직임을 줄인 화면: 요정은 세 줄로 서 있고, 구호는 줄마다 한 조씩 3.6초에 한 번 바꿔 보여 준다
+    if(still()){folk.forEach((m,i)=>{const r=Math.floor(i/5);m.x=150+(i%5)*370+(r%2)*185;m.y=TOP+20+r*110;m.k=1.2+(m.y-690)/355*.5});paint();stillT=stillT||setInterval(()=>{if(still()&&now_==='lobby'){stillN++;paint()}},3600)}}
   function roam(dt){sayT-=dt;says=says.filter(s=>(s.t+=dt)<s.len&&s.m.w);
     if(sayT<=0&&says.length<3){const m=folk.filter(m=>m.w&&!m.st&&!m.aimed&&m.x>60&&m.x<1860&&!says.some(s=>s.m===m||Math.abs(s.m.x-m.x)<520&&Math.abs(s.m.y-m.y)<300)).sort((a,b)=>(b.due?1:0)-(a.due?1:0)||a.last-b.last)[0];if(m){says.push({m,t:0,len:3.4});m.due=false;m.last=tick+.01;sayT=.8}}antics(dt);
     for(const m of folk){m.cool+=dt;m.age+=dt;m.wait-=dt;const talk=says.some(s=>s.m===m),dx=m.tx-m.x,dy=m.ty-m.y,D=Math.hypot(dx,dy);let ax=0,ay=0;
-      if(D<26||m.age>12){let far=-1;for(let i=0;i<4;i++){const x=R(130,1790),y=R(700,1035),q=Math.min(...folk.map(o=>o===m?9999:Math.hypot(o.x-x,(o.y-y)*2)+Math.hypot(o.tx-x,(o.ty-y)*2)));if(q>far){far=q;m.tx=x;m.ty=y}}m.age=0;m.wait=R(.4,2)} // 갈 곳은 네 군데를 짚어 보고 가장 한적한 데로 정한다(한데 뭉치지 않게)
+      if(D<26||m.age>12){let far=-1;for(let i=0;i<4;i++){const x=R(130,1790),y=R(TOP+10,1035),q=Math.min(...folk.map(o=>o===m?9999:Math.hypot(o.x-x,(o.y-y)*2)+Math.hypot(o.tx-x,(o.ty-y)*2)));if(q>far){far=q;m.tx=x;m.ty=y}}m.age=0;m.wait=R(.4,2)} // 갈 곳은 네 군데를 짚어 보고 가장 한적한 데로 정한다(한데 뭉치지 않게)
       if(m.st==='charge'){const b=m.foe,ex=b.x-m.x,ey=b.y-m.y,q=Math.hypot(ex,ey)||1;ax=ex/q*290;ay=ey/q*200;if(Math.abs(ex)<60*m.k&&Math.abs(ey)<40)bump(m,b)}
       else if(m.st)ax=ay=0;else if(!talk&&m.wait<=0){const V=m.x<60||m.x>1860?190:105;ax=dx/D*V;ay=dy/D*V*.6}
       if(!talk)for(const o of folk)if(o!==m&&!(m.st==='charge'&&m.foe===o)&&!(o.st==='charge'&&o.foe===m)&&m.st!=='down'){const ex=m.x-o.x,ey=(m.y-o.y)*2,q=Math.hypot(ex,ey)||1;if(q<205){const z=(205-q)/205*140;ax+=ex/q*z;ay+=ey/q*z*.5}}
-      const h=Math.min(1,dt*4);m.vx+=(ax-m.vx)*h;m.vy+=(ay-m.vy)*h;m.x+=m.vx*dt;if(m.st)m.x=mid(70,1850,m.x);m.y=mid(690,1040,m.y+m.vy*dt);const S=Math.hypot(m.vx,m.vy);m.v=S<12?0:S;if((!m.st||m.st==='charge')&&Math.abs(m.vx)>22&&Math.sign(m.vx)!==m.d&&m.cool>.8){m.d=Math.sign(m.vx);m.cool=0}m.k=1.2+(m.y-690)/355*.5;gaits(m,dt)}}
+      const h=Math.min(1,dt*4);m.vx+=(ax-m.vx)*h;m.vy+=(ay-m.vy)*h;m.x+=m.vx*dt;if(m.st)m.x=mid(70,1850,m.x);m.y=mid(TOP,1040,m.y+m.vy*dt);const S=Math.hypot(m.vx,m.vy);m.v=S<12?0:S;if((!m.st||m.st==='charge')&&Math.abs(m.vx)>22&&Math.sign(m.vx)!==m.d&&m.cool>.8){m.d=Math.sign(m.vx);m.cool=0}m.k=1.2+(m.y-690)/355*.5;gaits(m,dt)}}
   /* 입장 화면의 장난: 눈을 뭉쳐 던지고(맞으면 눈이 터지며 비틀거리거나 벌렁 넘어졌다가 일어나 되받아 던진다. 가끔은 납작 엎드려 피한다),
      달려가 밀치고(가끔은 상대가 폴짝 피해서 민 쪽이 엎어진다), 약을 올린다. 돌아다니다 눈에 띈 상대에게 우발적으로 벌어지며 한 번에 두 건쯤만.
      구호를 외치는 요정은 건드리지 않고, 표적이 된 요정은 구호를 미룬다. 눈·폭죽 조각은 66개, 떨어지는 색종이는 56개를 넘지 않는다 */
@@ -139,9 +140,10 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
   const snowball=(x,y,r)=>{g.fillStyle='#cfe9f7';g.beginPath();g.arc(x,y,r,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(x-r*.18,y-r*.2,r*.78,0,7);g.fill()};
   let K=1;
   const font=()=>getComputedStyle(document.body).getPropertyValue('--disp')||'Pretendard,sans-serif';
-  // 말풍선. (x,y)는 꼬리 끝. side가 있으면 그쪽 옆으로 펼친다
-  function bubble(x,y,t,n,u,z=42,side=0){if(u<.02)return;g.save();g.font=`800 ${z}px ${font()}`;const w=g.measureText(t).width+z*1.3,h=z*1.85,X=side?side*(w/2-14):mid(w/2+16,1904-w/2,x)-x;g.translate(x,y);g.scale(u,u);g.lineJoin='round';g.lineWidth=12;g.strokeStyle=PAL[teamC(n)];g.fillStyle=CREAM;
-    g.beginPath();g.roundRect(X-w/2,-h-20,w,h,h*.42);g.moveTo(-13,-22);g.lineTo(0,0);g.lineTo(13,-22);g.stroke();g.beginPath();g.roundRect(X-w/2,-h-20,w,h,h*.42);g.fill();g.beginPath();g.moveTo(-13,-24);g.lineTo(0,0);g.lineTo(13,-24);g.fill();g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';g.fillText(t,X,-h/2-18);g.restore()}
+  // 말풍선. (x,y)는 꼬리 끝. side가 있으면 그쪽 옆으로 펼친다. 글이 480px를 넘으면 가운데에 가까운 띄어쓰기(없으면 글자 수의 절반)에서 두 줄로 나누고, 화면 밖으로 나가지 않게 옆으로 민다
+  function bubble(x,y,t,n,u,z=42,side=0){if(u<.02)return;g.save();g.font=`800 ${z}px ${font()}`;let L=[t];if(g.measureText(t).width>480){const c=[...t],hf=c.length/2,k=c.map((s,i)=>s===' '?i:0).filter(Boolean).sort((a,b)=>Math.abs(a-hf)-Math.abs(b-hf))[0]??Math.ceil(hf);L=[c.slice(0,k).join(''),c.slice(k).join('').trim()]}
+    const w=Math.max(...L.map(s=>g.measureText(s).width))+z*1.3,h=z*(.7+1.15*L.length),X=mid(w/2+16,1904-w/2,x+(side?side*(w/2-14):0))-x;g.translate(x,y);g.scale(u,u);g.lineJoin='round';g.lineWidth=12;g.strokeStyle=PAL[teamC(n)];g.fillStyle=CREAM;
+    g.beginPath();g.roundRect(X-w/2,-h-20,w,h,h*.42);g.moveTo(-13,-22);g.lineTo(0,0);g.lineTo(13,-22);g.stroke();g.beginPath();g.roundRect(X-w/2,-h-20,w,h,h*.42);g.fill();g.beginPath();g.moveTo(-13,-24);g.lineTo(0,0);g.lineTo(13,-24);g.fill();g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';L.forEach((s,i)=>g.fillText(s,X,-h-18+z*(.925+1.15*i)));g.restore()}
   const popU=(t,len)=>ease(t*5)*(1-ease((t-len+.25)*4));
   function lobby(T){for(const m of[...folk].sort((a,b)=>a.y-b.y)){const s=Math.sin(m.ph),say=says.find(s=>s.m===m),f=Math.sin(m.f*Math.PI/2),q=(T*1.9+m.n*.3)%1,o={id:'folk'+m.n,tm:m.n,sk:m.n%4,run:m.ph,amp:m.gait,al:.55+s*m.gait*.9,ar:.55-s*m.gait*.9,bob:-(1-Math.cos(m.gait*s))*22*m.k,blink:blink(T,m.n),lean:m.v?.04:0};
       if(say)Object.assign(o,{al:2.6+Math.sin(T*9)*.3,ar:2.6-Math.sin(T*9)*.3,up:4*20*q*(1-q),face:'laugh',lean:0});
@@ -160,7 +162,8 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
       if(m.st==='reel'||m.st==='down'&&r.lean*r.lean>.5){const dn=m.st==='down',cx=m.x+(dn?(m.sd||1)*92*m.k:0),cy=dn?m.y-52*m.k:m.top+8;for(let i=0;i<3;i++){const a=T*7+i*2.09;pic('spark',cx+Math.cos(a)*30*m.k,cy+Math.sin(a)*9*m.k,(22+6*Math.sin(a))*m.k,a)}}}
     for(const s of balls){g.fillStyle='rgba(3,20,13,.22)';g.beginPath();g.ellipse(s.x,s.g,11,3.5,0,0,7);g.fill();snowball(s.x,s.y,10.5*(1.2+(s.g-690)/355*.5)/1.45)}
     for(const p of bits)if(p.c<0){g.globalAlpha=1-ease((p.t/p.len-.5)*2);g.fillStyle='#fff';g.beginPath();g.arc(p.x,p.y,p.r*(1-.4*p.t/p.len),0,7);g.fill()}g.globalAlpha=1;
-    for(const s of says)bubble(s.m.x,s.m.top,s.m.w,s.m.n,popU(s.t,s.len))}
+    for(const s of says)bubble(s.m.x,s.m.top,s.m.w,s.m.n,popU(s.t,s.len));
+    if(still())for(let r=0;r<3;r++){const c=folk.filter((m,i)=>m.w&&(i/5|0)===r),m=c[(stillN+r*2)%c.length];if(m)bubble(m.x,m.top,m.w,m.n,1,34)}}
   /* 바닥의 요정들. 왼쪽부터 선 차례가 바뀌지 않으므로 서로 겹치거나 밀치지 않는다.
      앞이 막히면 속도를 줄여 서고, 손을 흔든 뒤 천천히 돌아선다. 한 번 돌아서면 2.4초 안에는 다시 돌지 않는다 */
   const REST=2.4,crew=['roll','star','star','juggle','gift','walk','sneak','walk'].map((job,i)=>({job,i,c:(i*2+1)%5,sk:i%4,k:.8+.05*(i%3),o:(i*3)%8,p:(i+3)%5,sp:job==='sneak'?34:R(48,66),x:0,v:0,d:1,f:1,act:'go',t:1,cool:9,age:0,ph:0,gait:0,roll:0}));
@@ -250,8 +253,9 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
     if(w[4]>.01&&(w[4]<.97||T-wordT>.5)){const a=hook.words?.()||[];if(a.length)words=a;wordT=T}
     if(w[4]>.01)for(let i=0;i<16;i++){const a=i*Math.PI/8+.2,h=Math.abs(Math.sin(Math.PI*(beat*.5+i*.5))),x=960+856*Math.cos(a),y=585+430*Math.sin(a),s=clear(x,y,i%2?43:56)*ease((y-165)/90)*ease((Math.min(Math.hypot(x-150,(y-930)*.8),Math.hypot(x-1770,(y-930)*.8))-165)/80);put([1,0,3,2,5,6,7,4][i%8],(i*2)%5,x,y,(i%2?80:104)*w[4]*s*(1+.07*h),Math.sin(T*1.2+i)*.35)}
     if(w[2]>.01){const dy=-150*(1-w[2]);
-      for(const h of hang){const[x,len,s,kk,p,only,k2,p2,l2]=h.a,V=only?w[1]:w[0];if(V<.01)continue;const y0=wire(x)+dy,L=len*V-(1-V)*140;g.save();g.translate(x,y0);g.rotate(-h.an);g.strokeStyle='rgba(255,246,227,.5)';g.lineWidth=2.5;
-        if(kk<0){const[hx]=hand(1,2.3),r=hx*s,F=L+118*s;g.beginPath();for(const m of[-1,1]){g.moveTo(m*r*.9,wire(x+m*r)-wire(x));g.lineTo(m*r,F)}if(k2!=null){g.moveTo(0,F);g.lineTo(0,F+l2-30)}g.stroke();if(k2!=null)put(k2,p2,0,F+l2,66,Math.sin(T*.7+h.ph)*.3);g.lineCap='round';g.lineWidth=9;g.strokeStyle=PAL[(p+2)%5];g.beginPath();g.moveTo(-r-6,F+3);g.lineTo(r+6,F+3);g.stroke();g.lineCap='butt';
+      // 입장 화면이 아니면 그네 아래에 달린 장식은 거두고 그네도 덜 흔들린다(본문 글자와 점수 열에 닿지 않게)
+      for(const h of hang){const[x,len,s,kk,p,only,k2,p2,l2]=h.a,V=only?w[1]:w[0];if(V<.01)continue;const y0=wire(x)+dy,L=len*V-(1-V)*140;g.save();g.translate(x,y0);g.rotate(-h.an*(kk<0?.4+.6*gala:1));g.strokeStyle='rgba(255,246,227,.5)';g.lineWidth=2.5;
+        if(kk<0){const[hx]=hand(1,2.3),r=hx*s,F=L+118*s;g.beginPath();for(const m of[-1,1]){g.moveTo(m*r*.9,wire(x+m*r)-wire(x));g.lineTo(m*r,F)}if(k2!=null&&gala>.02){g.moveTo(0,F);g.lineTo(0,F+(l2-30)*gala)}g.stroke();if(k2!=null&&gala>.02)put(k2,p2,0,F+l2*gala,66*gala,Math.sin(T*.7+h.ph)*.3);g.lineCap='round';g.lineWidth=9;g.strokeStyle=PAL[(p+2)%5];g.beginPath();g.moveTo(-r-6,F+3);g.lineTo(r+6,F+3);g.stroke();g.lineCap='butt';
           const D=x<960?1:-1;cast('hang'+x,0,F-2,s,D,{id:'hang'+x,c:p,sk:h.ph*3%4|0,al:2.3,ar:2.3,amp:.1,run:T*2,lean:D*mid(-.16,.16,h.v*.22),face:party>0?'wow':h.ph%2>1?'laugh':'smile',blink:blink(T,h.ph)})}
         else{g.beginPath();g.moveTo(0,0);g.lineTo(0,L);g.stroke();put(kk,p,0,L+s*.42,s,kk===1||kk===6?T*.4:0,kk===2?Math.cos(T*.9+h.ph)*.3+.7:1)}g.restore()}
       g.strokeStyle='#05190f';g.lineWidth=5;g.beginPath();for(let x=0;x<=1920;x+=24)g[x?'lineTo':'moveTo'](x,wire(x)+dy);g.stroke();
@@ -260,7 +264,6 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
     const B=Math.max(w[1],w[4]);if(B>.01)big(1066+330*(1-B),T);
     if(now_==='lobby')lobby(T);
     if(chat>.01)talk(G0+190*(1-chat),T);
-    if(now_==='guide'&&w[3]>.9&&!busy()){const n=live(),L=4.2,j=Math.floor(T/L)*3%n,m=crew[j],t=cry[team(j)];if(t&&m.x>60&&m.x<1860)bubble(m.x,G0-140*m.k,t,team(j),popU(T%L,3.2),34)}
     // 화면 옆에서 빼꼼
     if(peek.u>.004){const u=ease(peek.u),X=peek.s>0?-64+55*u:1984-55*u;cast('peek',X,peek.y,1.02,peek.s,{id:'peek',c:peek.c,sk:peek.c,al:.4,ar:2.5+Math.sin(T*7)*.4,lean:.3*u,wink:Math.sin(T*2)>.7})}
     tops.forEach((t,i)=>crown(t,i,T));if(gag)GAG[gag.n].draw(gag.s,gag.t)}
@@ -315,7 +318,7 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
   return{start(c){cv=c;g=c.getContext('2d');sprites();fit();new ResizeObserver(fit).observe(c);raf=requestAnimationFrame(loop)},hook,wire,gag:play,guests,
     // q: {id, qi, duel}. 문제 주제(id)는 질문을 공개한 뒤에만 온다
     mode(s,q={}){const first=!BG.on;BG.on=1;stop();if(s==='lobby'&&now_!=='lobby'||q.clean){folk.length=0;says=[];balls.length=0}now_=s;id=q.id?setNo(q.id):'';qi=q.qi||0;want=s==='ready'?'ready':s==='reveal'&&q.duel?'box':'floor';const m=M[s]||M.ready;for(let i=0;i<5;i++)tw[i]=m[i];te=m[5];phase='';clock(q.left||0,q.total||0);rest=s==='ready'?3.5:s==='score'?7:2.5;hurryOn=false;tops=[];topT=0;fall=wave=-1;prep=null;if(s==='ready')rode=-1;win=-1;winT=0;bound=null;if(want==='box'&&lay!=='box')bx=960;crew.forEach(m=>{m.say=null;m.goal=null});
-      if(first||!lay){setup();for(let i=0;i<5;i++)w[i]=tw[i]}if(still()&&cv){if(want!==lay)setup();for(let i=0;i<5;i++)w[i]=tw[i];fdt=0;chat=phase==='chat'?1:0;hurry=0;peek.u=0;paint()}else if(first)chat=phase==='chat'?1:0},
+      if(first||!lay){setup();for(let i=0;i<5;i++)w[i]=tw[i]}if(still()&&cv){if(want!==lay)setup();for(let i=0;i<5;i++)w[i]=tw[i];fdt=0;gala=s==='lobby'?1:0;chat=phase==='chat'?1:0;hurry=0;peek.u=0;paint()}else if(first)chat=phase==='chat'?1:0},
     time(t,total){const c=clock(t,total);if(still()&&cv&&timed()){if(c){w[3]=tw[3];chat=phase==='chat'?1:0}fdt=0;paint()}},
     pace(v){te=v},party(s=2.5){party=Math.max(party,s);hush=s+2.5},
     // 바람 한 줄기와 활기를 더한다. 세기는 쌓이되 한도가 있고, 방향은 늘 같다

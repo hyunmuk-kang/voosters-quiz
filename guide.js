@@ -46,7 +46,7 @@
     // 4. 배점표
     ()=>`<div class="gd-c">
       <span class="gd-k" ${d(0)}>점수 배점</span>
-      ${head('우리 조가 낸 답이 <mark>몇 등 답</mark>인지에 따라')}
+      ${head('낸 답이 <mark>몇 등</mark>이냐에 따라 점수가 달라요')}
       <div class="gd-pts">
         <div class="gd-bars">
           ${[['1등 답',30,'gd-o3'],['2등 답',25,'gd-o0'],['3등 답',20,'gd-o1'],['4등 답',15,'gd-o2'],['5등 아래',10,'gd-o5']].map(([a,p,k],i)=>`<div class="${k}" ${d(3+i)}><b>${a}</b><span><u style="--w:${p/30*100}%"></u></span><em>${p}<small>점</small></em></div>`).join('')}
