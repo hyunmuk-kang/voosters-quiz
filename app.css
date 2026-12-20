@@ -31,7 +31,10 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .hd em{font-style:normal;margin-left:18px;padding:5px 20px;border-radius:99px;background:var(--c2);color:var(--dark)}
 .hd img{height:26px;margin-left:26px;vertical-align:-3px}.hd.big>span:first-child{font-size:44px;color:var(--cream)}
 .q{display:block;margin-top:8px;font-size:62px;font-weight:var(--bold);letter-spacing:-.015em;line-height:1.2;text-wrap:balance}
-.call{font-size:var(--s2);font-weight:var(--bold);color:var(--c2);line-height:1.2;letter-spacing:-.02em}.call img{height:38px;margin-right:26px;vertical-align:-4px}
+.call{font-size:var(--s2);font-weight:var(--bold);color:var(--c2);line-height:1.2;letter-spacing:-.02em}.call img{height:38px;margin-right:44px;vertical-align:-4px}
+/* 점수 2배 문제: 유형 칩 옆의 분홍 칩. 머리글이 없는 화면(문제 소개·질문·답 입력)에서는 첫 줄 끝에 같은 모양으로 붙는다 */
+em.x2{display:inline-block;margin-left:.5em;padding:.12em .6em .16em;border-radius:99px;background:var(--c1);color:var(--dark);font-family:var(--font);font-style:normal;font-size:.72em;font-weight:var(--bold);line-height:1.15;letter-spacing:-.02em;vertical-align:.12em;white-space:nowrap}
+.hd em.x2{margin-left:12px;padding:5px 20px;font-size:1em;font-weight:var(--semi);line-height:inherit;letter-spacing:0;vertical-align:baseline}
 .soft{color:var(--soft);font-weight:var(--semi)}.red{color:var(--c2)}
 .num{font-variant-numeric:tabular-nums}
 /* 조 번호: 조마다 자기 색 */
@@ -103,7 +106,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .rw .ch{flex:1;min-width:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;font-size:var(--s1);font-weight:var(--semi)}
 .rw .p{flex:0 0 126px;text-align:right;font-weight:var(--bold)}
 .rw.op{box-shadow:none;background:var(--cream);color:var(--dark)}
-.rw.op .b{min-width:var(--d,54px);height:var(--d,54px);font-size:calc(var(--d,54px)*.57);box-shadow:0 0 0 3px var(--dark)}.rw .ch.all{font-size:44px;font-weight:var(--bold);letter-spacing:-.02em}.rw.key .ch.all{font-size:56px;margin-right:-12px}
+.rw.op .b{min-width:var(--d,54px);height:var(--d,54px);font-size:calc(var(--d,54px)*.57);box-shadow:0 0 0 3px var(--dark)}.rw .ch.all{font-size:calc(var(--d,54px)*.82);font-weight:var(--bold);letter-spacing:-.02em;text-align:right;line-height:1.05}.rw.key .ch.all{font-size:calc(var(--d,62px)*.9);margin-right:4px}
 .rw.cl:not(.key) .n{animation:wait .9s ease-in-out infinite alternate}
 .rw.key{--cell:196px;--tip:0px;flex:0 0 176px;max-height:none;color:var(--cream)}
 .rw.key .n{flex:0 0 156px;font-size:76px;font-weight:var(--bold);color:inherit}
@@ -111,7 +114,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .rw.key .p{flex:0 0 auto;font-size:116px;line-height:1;letter-spacing:-.055em}
 /* 보기가 다섯 개 이하인 판(tall)은 줄이 높으므로 글자와 이름표를 키운다 */
 .board.tall .rw:not(.key){--cell:150px;--tip:206px;font-size:60px}.board.tall .rw:not(.key) .n{flex-basis:104px}.board.tall .rw:not(.key) .p{flex-basis:156px}.board.tall .rw:not(.key) .a.long{font-size:48px}
-.rw .ch.tight{gap:4px}.rw .ch.tight .b{padding:0 .2em}
+.rw .ch.tight{gap:4px}.rw .ch.tight .b{padding:0 .2em}/* 정답 줄에서 이름표가 빽빽하면 '조'를 빼고 숫자만 크게 */.rw.key .ch.tight .b i,.box:not(.pre) .rw.key.th .ch .b i,.box.pre .rw.key.tf .ch .b i{display:none}
 .rw.key .ch{gap:10px}
 .rw.key.op{color:var(--dark);box-shadow:0 0 0 8px var(--c2)}.rw.key.op .n{color:var(--dark)}
 /* 답을 열기 전의 1~3등: 퍼센트만 보인다 */
@@ -135,9 +138,9 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .sd+.sd{align-items:flex-end;background:#6ac8ff;color:var(--dark)}
 .tug.idle .sd{animation:shove 1.8s ease-in-out infinite alternate}.tug.idle .sd+.sd{animation-direction:alternate-reverse}
 @keyframes shove{from{width:calc(47% - 6px)}to{width:calc(53% - 6px)}}
-.sd .nm{font-size:min(80px,20cqw);font-weight:var(--bold);letter-spacing:-.04em;line-height:1.1}
+.sd .nm{font-size:clamp(44px,calc(20cqw*var(--nk,1)),80px);font-weight:var(--bold);letter-spacing:-.04em;line-height:1.1}
 .sd .p{transform-origin:0 100%}.sd+.sd .p{transform-origin:100% 100%}
-.sd .p{font-size:min(260px,46cqw);font-weight:var(--bold);line-height:.9;letter-spacing:-.055em}
+.sd .p{font-size:clamp(90px,calc(46cqw*var(--pk,1)),260px);font-weight:var(--bold);line-height:.9;letter-spacing:-.055em}
 .sd.win{z-index:1;box-shadow:0 0 0 10px var(--c2)}.tug.pend .sd.win{box-shadow:none}.sd.lose,.sd+.sd.lose{background:rgba(8,39,28,.75);color:rgba(255,246,227,.6)}
 .sd .ok{display:inline-block;margin-left:22px;padding:8px 24px;border-radius:99px;background:var(--c0);color:var(--cream);font-size:40px;letter-spacing:0;vertical-align:12px}.sd+.sd .ok{margin:0 22px 0 0}
 .picks{display:flex;justify-content:space-between;gap:40px;margin-top:24px}.picks div{display:flex;flex-wrap:wrap;gap:6px;min-width:0}.picks div+div{justify-content:flex-end}.picks .b{min-width:46px;height:46px;font-size:27px}
@@ -182,8 +185,8 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .pd>.num{display:block;font-size:52px;font-weight:var(--bold);line-height:1.15;letter-spacing:-.03em}.pd.r1>.num{font-size:68px}.pd small{display:block;font-size:28px;font-weight:var(--semi);opacity:.75;line-height:1.2}
 .pd .spin{position:absolute;inset:0;display:grid;place-items:center;padding-top:60px;background:inherit;border-radius:inherit}.pd .spin .b{min-width:130px;height:130px;font-size:66px;box-shadow:0 0 0 5px var(--dark)}.pd.r1 .spin .b{min-width:170px;height:170px;font-size:86px}
 .rest{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 14px;border-top:6px solid var(--cream);padding-top:14px}
-.rest div{flex:0 0 calc((100% - 70px)/6);min-width:0;display:flex;align-items:center;gap:9px;height:100px;padding:0 13px 6px 12px;border-radius:16px;background:rgba(8,39,28,.78);box-shadow:inset 0 -8px 0 var(--k);font-size:35px;font-weight:var(--bold);white-space:nowrap;letter-spacing:-.03em}
-.rest div>i{font-style:normal;font-size:26px;font-weight:var(--semi);color:var(--soft)}.rest .b{min-width:56px;height:56px;font-size:31px}.rest span.num{margin-left:auto}
+.rest div{position:relative;flex:0 0 calc((100% - 70px)/6);min-width:0;display:flex;align-items:center;gap:9px;height:108px;padding:26px 12px 6px;border-radius:16px;background:rgba(8,39,28,.78);box-shadow:inset 0 -8px 0 var(--k);font-size:42px;font-weight:var(--bold);white-space:nowrap;letter-spacing:-.03em}
+.rest div>i{position:absolute;left:14px;top:5px;font-style:normal;font-size:25px;font-weight:var(--semi);color:var(--soft);line-height:1.1}.rest .b{min-width:62px;height:62px;font-size:37px}.rest span.num{margin-left:auto}
 .rest.n1 div{height:118px}
 
 /* 모아 보기 */
@@ -201,7 +204,7 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid 
 .spot{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:3;--cx:960px;--cy:540px;--rx:2200px;--ry:1500px;background:radial-gradient(ellipse var(--rx) var(--ry) at var(--cx) var(--cy),transparent 52%,rgba(3,17,12,.86) 100%)}
 .flash{position:absolute;inset:0;opacity:0;pointer-events:none;z-index:6;background:#fffaf0}
 .ring{position:absolute;width:120px;height:120px;margin:-60px;border-radius:50%;border:8px solid;pointer-events:none;z-index:5}
-.cch{font-style:normal;display:inline-block}
+.cch{font-style:normal;display:inline-block}s-w{white-space:nowrap}
 .rw .cv{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:2;color:var(--dark)}
 .rw .cv u{position:absolute;top:-1px;bottom:-1px;width:10.2%;background:var(--c2)}.rw .cv u:nth-child(5n+2){background:var(--c1)}.rw .cv u:nth-child(5n+3){background:var(--c3)}.rw .cv u:nth-child(5n+4){background:var(--c4)}.rw .cv u:nth-child(5n){background:var(--cream)}
 .rw .cv b,.rw .cv em{position:relative;font-style:normal;font-weight:var(--bold)}.rw .cv b{font-size:76px}.rw .cv em{font-size:116px;line-height:1;letter-spacing:-.055em}
@@ -268,3 +271,226 @@ body.still *{animation:none!important;transition:none!important}
 .chs.n1 .cho b{font-size:260px;line-height:1}.chs.n1 .cho b span{font-size:.4em;margin-left:.1em}.chs.n1 .cho small{font-size:54px}
 .chs.n16 .cho{padding:4px 10px}.chs.n16 .cho b{font-size:58px}.chs.n16{gap:12px}
 .board.pics .rw{max-height:226px}.rw .th{position:relative;z-index:1;flex:none;height:calc(100% - 16px);aspect-ratio:3/4;object-fit:cover;object-position:50% 22%;border-radius:12px;background:var(--cream)}.rw .th[src*="char"]{object-fit:contain;background:#fffdf7}
+
+/* 정답 공개 분할: 펼칠 때(pre)는 정답 막대가 가로를 다 쓰고, 점수 구간에서 왼쪽 절반으로 줄며 오른쪽에 조별 순위가 한 줄씩 선다 */
+.split{flex:1;display:flex;gap:30px;min-height:0;transition:gap .7s cubic-bezier(.45,0,.2,1)}.box.pre .split{gap:0}
+.split>.lf{flex:1 1 0;min-width:0;display:flex;flex-direction:column}
+.split>.rt{flex:0 0 calc(50% - 15px);min-width:0;display:flex;flex-direction:column;overflow:hidden;transition:flex-basis .7s cubic-bezier(.45,0,.2,1),opacity .45s}.box.pre .split>.rt{flex-basis:0%;opacity:0}
+.split>.rt .strip{margin-top:22px;min-height:0;padding:0}
+.rk15{flex:1;display:flex;flex-direction:column;gap:6px;margin-top:22px;min-height:0}
+.rr{position:relative;flex:1 1 0;min-height:0;max-height:62px;display:flex;align-items:center;gap:10px;padding:0 16px 0 8px;border-radius:12px;background:rgba(8,39,28,.8);box-shadow:inset 0 0 0 2px rgba(255,246,227,.35);white-space:nowrap;line-height:1}
+.rr.first{box-shadow:inset 0 0 0 5px var(--c2);background:linear-gradient(rgba(255,194,46,.16),rgba(255,194,46,.16)),rgba(8,39,28,.8)}.rr.first .tt{color:var(--c2)}
+.rr .rn{flex:0 0 66px;text-align:right;font-size:36px;font-weight:var(--bold);letter-spacing:-.04em;color:var(--soft)}.rr .rn small{font-size:.66em;margin-left:1px}.rr.first .rn{color:var(--c2)}
+.rr .b{min-width:46px;height:46px;padding:0 .2em;font-size:27px}
+.rr .st{flex:1;min-width:0;height:58%;display:flex;border-radius:0 8px 8px 0;overflow:hidden}
+.rr .was{position:relative;flex:none;background:var(--k)}.rr .was::before{content:"";position:absolute;inset:0;background:var(--pat);opacity:.5}
+.rr .up{flex:none;background:repeating-linear-gradient(-45deg,rgba(255,246,227,.55) 0 12px,transparent 12px 24px),var(--k)}
+.rr .g{flex:0 0 84px;font-size:36px;font-weight:var(--bold);letter-spacing:-.04em;color:var(--c2)}.rr.zero .g{visibility:hidden}.rr .g.bn{color:var(--c1)}
+.rr .dl{flex:0 0 56px;font-size:28px;font-weight:var(--bold);letter-spacing:-.04em;color:var(--c3)}
+.rr .tt{flex:0 0 100px;text-align:right;font-size:42px;font-weight:var(--bold);letter-spacing:-.05em}.rr .tt small{display:none}.rk15.one .tt{display:none}
+.split .sd{flex:0 1 auto;min-width:32%;padding:34px 34px}.split .tug{margin-top:22px;flex:1;height:auto;min-height:0}
+/* 분할 화면에서는 아래 꼬리 줄(빈 자리)을 두지 않고 판이 그 높이까지 쓴다 */
+.split .tail{display:none}
+.split .rw{--cell:92px;--tip:118px;gap:14px;padding:0 28px 0 18px}.split .rw .n{flex-basis:70px}.split .rw .p{flex:0 0 auto;min-width:96px}
+.split .board.tall .rw:not(.key){--cell:110px;--tip:140px}.split .board.tall .rw:not(.key) .n{flex-basis:104px}/* '4등'(60px)과 답 사이 26px 이상 */.split .board.tall .rw:not(.key) .p{flex:0 0 auto;min-width:120px}
+.rr .b{min-width:0;height:auto;padding:0;background:none;box-shadow:none;color:var(--k);font-size:38px;flex:0 0 94px;justify-content:flex-start}
+/* 조별 점수 줄 막대: 작은 높이에서는 무늬가 잘려 깨져 보이므로, 이전 점수는 단색(옅게), 이번 점수는 같은 색에 가는 사선만 넣는다 */
+.rr .st{height:56%;border-radius:0;overflow:visible;align-items:stretch}
+.rr .was{border-radius:8px 0 0 8px;background:color-mix(in srgb,var(--k) 50%,#0b2c20)}.rr .was::before{display:none}
+.rr .up{border-radius:0 8px 8px 0;background:repeating-linear-gradient(-45deg,rgba(255,246,227,.6) 0 9px,transparent 9px 18px),var(--k)}
+/* 조 순위 줄의 빨강 조(1·9·12조)는 어두운 바탕에서 읽히도록 밝은 빨강으로 쓴다. 정답 줄의 빨강 이름표는 크림 글자가 읽히도록 조금 짙게 */
+.rr.k0{--k:#ff7a6e}.rw .b.k0{--k:#d9291f}
+.rr.nob .up{border-radius:8px}.rr.zero .up{display:none}.rr.zero .was{border-radius:8px}
+
+/* 글자 맞춤(12/18 g): fitRows가 가로 전체(pre)와 절반일 때의 크기를 미리 재서 줄마다 적어 두고(fit), 막대가 줄어드는 같은 박자(.7s, 천천히 출발해 부드럽게 멈춘다)로 글자와 조 이름표도 함께 줄인다. 재는 동안(nofx)에는 전환을 끈다 */
+.nofx,.nofx *{transition:none!important}
+/* 재는 동안에는 연출 중인 확대·이동(GSAP)도 끈다. 글자 조각이 1.7배로 커진 순간에 재면 글자가 작게 굳는다 */
+.nofx,.nofx :is(.rw,.cch,.b,.sd,.p){transform:none!important;translate:none!important;rotate:none!important;scale:none!important}
+.rw.fit .a{font-size:var(--ah)!important}.box.pre .rw.fit .a{font-size:var(--af)!important}
+.rw.fit .p{font-size:var(--ph)!important}.box.pre .rw.fit .p{font-size:var(--pf)!important}
+.rw.fit .ch{--d:var(--dh)}.box.pre .rw.fit .ch{--d:var(--df)}
+.box:not(.pre) .rw.th .ch,.box.pre .rw.tf .ch{gap:4px}.box:not(.pre) .rw.th .ch .b,.box.pre .rw.tf .ch .b{padding:0 .2em}
+.box.sco .rw.fit :is(.a,.p,.ch.all),.box.sco .rw.fit .ch .b{transition:font-size .7s cubic-bezier(.45,0,.2,1),min-width .7s cubic-bezier(.45,0,.2,1),height .7s cubic-bezier(.45,0,.2,1)}
+/* 정답 줄: 답(남는 자리 전부, 자리가 좁으면 띄어쓰기에서 두 줄로)·조 이름표(최대 32%, 넘치면 여러 줄로 작아진다)·퍼센트가 각자 자리를 지킨다 */
+.rw.key.op .a{flex:1 1 0;min-width:0;white-space:normal;line-height:1.02;text-wrap:balance}
+.rw.key.op .ch{flex:0 1 auto;max-width:32%;align-content:center}
+/* 정답 줄의 괄호 설명은 답 아래 둘째 줄에 작게 둔다. 답 글자가 설명 때문에 작아지지 않게 한다 */
+.rw.key.op .a small{display:block;margin:.06em 0 0;font-size:.4em;line-height:1.05;white-space:nowrap}
+/* 분할 화면의 정답 줄 순위 칸: '1등'·'30점'이 칸 밖으로 나오지 않게 칸을 넓히고 글자를 조금 줄인다 */
+.split .rw.key{--cell:136px}.split .rw.key .n{flex:0 0 104px;font-size:60px;white-space:nowrap}.split .rw.key .cv.nm b{flex-basis:104px;font-size:60px}
+.rw.op .n{white-space:nowrap}.split .board.free .rw:not(.key){--cell:124px}.split .board.free .rw:not(.key) .n{flex-basis:100px}
+/* 이름 맞히기(그림·사진 세 칸) 정답 공개: 조별 답 표(ntab, 두 줄 기둥에 8·7조), 정답을 열면 위에 사진과 정답 이름(npics). 점수 구간에서는 표가 숨고 사진과 정답만 왼쪽 절반에 남는다 */
+.sheetq .split{margin-top:16px}
+.npics{flex:none;height:316px;display:flex;justify-content:center;gap:30px;min-height:0}
+.box.sco:not(.pre) .npics{flex:1;height:auto;gap:16px}
+.np{flex:0 1 300px;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;margin:0}
+.box.sco:not(.pre) .np{flex:1 1 0;justify-content:center}.box.sco:not(.pre) .np img{flex:none;height:auto;aspect-ratio:3/4}
+.np img{flex:1;min-height:0;width:100%;object-fit:cover;border-radius:18px;background:var(--cream);box-shadow:0 0 0 5px var(--cream)}
+.np img[src*="char"]{object-fit:contain;background:#fffdf7}
+.np figcaption{flex:none;display:flex;align-items:baseline;justify-content:center;gap:12px;margin-top:12px;white-space:nowrap;max-width:100%}
+.np figcaption i{font-style:normal;font-size:34px;color:var(--soft)}.np figcaption b{font-size:56px;line-height:1.05;color:var(--c2)}.np figcaption small{font-size:28px;color:var(--soft)}
+.box.sco:not(.pre) .np figcaption{flex-direction:column;align-items:center;gap:4px}.box.sco:not(.pre) .np figcaption b{font-size:var(--fz,68px)}.box.sco:not(.pre) .np figcaption small{font-size:36px;color:var(--cream)}
+/* 이름 문제의 점수 구간도 문제 제목을 남겨 오른쪽 조 순위 줄이 다른 문제와 같은 자리·높이에 선다. 사진과 정답이 박히는 동안(pre)에는 표를 넓게 쓰려고 제목을 잠시 숨긴다 */
+.sheetq.sco.pre .q{display:none}.box.sheetq.sco:not(.pre) .split{margin-top:0}
+.ntab{flex:1;min-height:0;margin-top:16px;display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
+.box.sco:not(.pre) .ntab{display:none}
+.ntab>div{display:grid;grid-template-rows:repeat(8,minmax(0,1fr));gap:10px;min-height:0}
+.sr{display:grid;grid-template-columns:70px repeat(var(--nc,3),minmax(0,1fr));align-items:stretch;gap:10px;min-height:0}
+.sr>.b{align-self:center;min-width:64px;height:46px;font-size:27px;box-shadow:0 0 0 3px var(--dark)}
+.sc{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;padding:0 12px;border-radius:14px;background:var(--cream);color:var(--dark);overflow:hidden;transition:background .25s,opacity .25s,color .25s,box-shadow .25s}
+.sc b{display:inline-block;white-space:nowrap;font-size:46px;line-height:1.1;letter-spacing:-.02em}.sheetq.sco .sc b{font-size:36px}
+/* 칸의 세 가지 '답 없음'은 서로 달라 보이게 한다: 빈칸·미제출은 점선 테두리만, 가림은 빗금. 틀린 답은 5:5의 진 쪽처럼 어두운 칸에 밝은 글자 */
+.sc.blank{background:transparent;color:var(--cream);border:3px dashed rgba(255,246,227,.55)}.sc.blank b{font-size:30px;opacity:1;color:rgba(255,246,227,.85)}.sr.none .sc{grid-column:2/-1}
+.sc.hid{background:repeating-linear-gradient(-45deg,rgba(255,246,227,.3) 0 12px,rgba(255,246,227,.14) 12px 24px);color:var(--cream)}
+.sc.ok:not(.wait){background:var(--c4);box-shadow:none;padding-right:36px}.sc.ok:not(.wait)::after{content:"✓";position:absolute;right:6px;top:50%;transform:translateY(-50%);font-size:34px;line-height:1;font-weight:var(--bold);color:#0a5a3a}
+.sc.no:not(.wait):not(.blank):not(.hid){opacity:1;background:rgba(8,39,28,.55);color:rgba(255,246,227,.8);box-shadow:inset 0 0 0 2px rgba(255,246,227,.22)}
+/* 긴 답: 사진 표는 두 줄(w2)까지, 그래도 넘치면 말줄임(cut) */
+.sc b.w2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;max-width:100%;overflow:hidden;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;line-height:1.04;text-align:center}
+.sc b.cut:not(.w2){max-width:100%;overflow:hidden;text-overflow:ellipsis}
+/* 사진 표의 열 머리: 답 입력 화면의 번호 원과 같은 모양(48px) */
+.ntab>div{grid-template-rows:auto repeat(8,minmax(0,1fr))}
+.box.sheetq.sco.pre .npics{height:270px}.box.sheetq.sco.pre .ntab>div{gap:6px} /* 사진과 정답이 박히는 동안: 열 머리 줄이 생긴 만큼 사진 띠를 줄여 표 줄 높이를 지킨다 */
+.nhd{display:grid;grid-template-columns:70px repeat(var(--nc,3),minmax(0,1fr));gap:10px;justify-items:center}
+.nhd i{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:var(--dark);color:var(--cream);box-shadow:0 0 0 3px var(--cream);font-style:normal;font-size:30px;font-weight:var(--bold);line-height:1}
+/* 다섯 본부: 15줄 한 기둥. 열 머리(ohd)는 정답 공개 때 커지고, 점수 구간에서는 본부 이름과 맞힌 조 수만 세로로 남는다 */
+.ntab.one{grid-template-columns:1fr;margin-top:8px}.ntab.one>div{grid-template-rows:repeat(15,minmax(0,1fr));gap:4px}.ntab.one .sr{grid-template-columns:86px repeat(var(--nc,3),minmax(0,1fr))}.ntab.one .sr>.b{height:100%;max-height:44px;min-width:78px;font-size:30px}
+.ntab.one .sc{border-radius:10px}.ntab.one .sc b{font-size:38px;line-height:1}.sheetq.sco .ntab.one .sc b{font-size:36px}.ntab.one .sc.blank b{font-size:28px}
+.ohd{flex:none;display:grid;grid-template-columns:86px repeat(var(--nc),minmax(0,1fr));gap:10px;margin-top:12px}
+.oh{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;text-align:center;min-width:0;line-height:1.1;padding-bottom:6px;border-bottom:6px solid var(--k)}.oh b{position:relative;font-size:34px;color:var(--cream);font-weight:var(--bold);word-break:keep-all}.oh small{position:relative;font-size:26px;color:var(--soft);margin-top:4px}
+.ohd.ans .oh b{font-size:38px;color:var(--c2);font-weight:var(--bold)}.oh .ob{display:none}
+.onote{flex:none;margin-top:6px;text-align:center;font-size:26px;color:var(--soft)}
+.box.sco:not(.pre) .ohd{flex:1;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);gap:14px;margin-top:20px}.box.sco:not(.pre) .ohd>span{display:none}
+/* 점수 구간의 본부 줄: 열린 순위판 줄처럼 크림 면에 짙은 글자, 본부 색 막대(폭 = 맞힌 조 수/15) */
+.box.sco:not(.pre) .oh{flex-direction:row;justify-content:space-between;align-items:center;padding:0 30px;border:0;border-radius:20px;overflow:hidden;background:var(--cream)}
+.box.sco:not(.pre) .oh .ob{display:block;position:absolute;left:0;top:0;bottom:0;width:calc(var(--w)*100%);background:var(--k)}
+.box.sco:not(.pre) .ohd .oh b{font-size:46px;color:var(--dark)}.box.sco:not(.pre) .oh b wbr{display:none}.box.sco:not(.pre) .ohd .oh small{font-size:40px;color:var(--dark);margin:0}.box.sco:not(.pre) .onote{text-align:left;margin-top:12px}
+/* 숫자 맞히기 룰렛: 자리마다 한 칸. 멈춘 칸은 크림색으로 바뀐다 */
+.roul{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:44px}
+.roul p{font-size:64px;color:var(--cream);text-align:center}
+.reels{display:flex;align-items:flex-end;gap:22px}
+/* 도는 중에는 닫힌 정답 줄(.rw.key.cl)과 같은 노랑 점선이 돌고, 멈추면 크림 칸에 노랑 테두리(5:5 정답과 같은 10px) */
+.reel{--dw:6px;--dp:44px;display:grid;place-items:center;width:250px;height:340px;border-radius:26px;overflow:hidden;color:var(--c2);font-size:270px;line-height:1;font-weight:var(--bold);
+  background:linear-gradient(90deg,var(--c2) 50%,transparent 0) 0 0/var(--dp) var(--dw) repeat-x,linear-gradient(90deg,var(--c2) 50%,transparent 0) 0 100%/var(--dp) var(--dw) repeat-x,linear-gradient(var(--c2) 50%,transparent 0) 0 0/var(--dw) var(--dp) repeat-y,linear-gradient(var(--c2) 50%,transparent 0) 100% 0/var(--dw) var(--dp) repeat-y,var(--dark);animation:rants .7s linear infinite}
+@keyframes rants{to{background-position:var(--dp) 0,calc(-1*var(--dp)) 100%,0 calc(-1*var(--dp)),100% var(--dp),0 0}}
+.reel b{display:block;font-weight:inherit}
+.reel.stop{background:var(--cream);color:var(--dark);box-shadow:0 0 0 10px var(--c2);animation:none}
+.reels .dot{font-style:normal;font-size:230px;line-height:.9;color:var(--cream);margin:0 -4px}
+.reels em{font-style:normal;font-size:110px;line-height:1;color:var(--cream);margin-left:12px;padding-bottom:24px}
+.disp :is(.sc b,.oh b,.np figcaption b,.reel,.reels .dot,.reels em,.roul p,.davg b,.q .qa){font-family:var(--disp);font-weight:400}
+/* 숫자 문제의 구간 판: 질문 옆에 정답 숫자를 남긴다 */
+.q .qa{display:inline-block;margin-left:.45em;padding:.04em .5em .1em;border-radius:99px;background:var(--c2);color:var(--dark);font-style:normal;font-size:.92em;line-height:1.1;vertical-align:.04em;white-space:nowrap}
+/* 정답 줄이 둘 이상(동점)이면 정답 줄을 낮춰 나머지 줄이 눌리지 않게 한다 */
+.board:has(.rw.key~.rw.key) .rw.key{flex-basis:118px}
+/* 5:5 분할 화면: 좁은 쪽은 '정답' 표시가 이름 아래 줄로 내려갈 수 있다 */
+.split .sd .nm{white-space:normal}
+/* 보기가 다섯 개 이하인 판(tall)은 줄이 높으므로 괄호 설명을 답 아래 줄에 작게 둔다. 절반 폭에서도 답 글자가 작아지지 않게 한다 */
+.board.tall .rw.op .a{line-height:1.02}.board.tall .rw.op .a small{display:block;margin:.04em 0 0;font-size:.46em;line-height:1}
+/* 숫자 분포 도표(dist): 위에 작아진 정답 숫자, 아래에 점수별 인원 막대. 막대는 크림 한 색, 가장 많은 점수만 노랑, 평균은 분홍 점선과 꼬리표 */
+.dwrap{flex:1;display:flex;flex-direction:column;min-height:0;margin-top:6px}
+.dtop{flex:none}.dtop .roul{gap:12px}.dtop .roul p{font-size:48px}.dtop .reels{gap:12px}
+/* 위쪽의 작은 정답 칸: 크게 돌 때(1.8배)는 큰 룰렛과 같은 반경·테두리로 보이고, 작아진 뒤에도 같은 모양을 줄인 것으로 남는다 */
+.dtop .reel{--dw:4px;--dp:26px;width:128px;height:172px;border-radius:15px;font-size:146px}.dtop .reel.stop{box-shadow:0 0 0 6px var(--c2)}
+.dtop .reels .dot{font-size:124px}.dtop .reels em{font-size:62px;padding-bottom:14px;margin-left:8px}
+.dchart{flex:1;min-height:0;display:flex;flex-direction:column;margin-top:22px}
+.dbars{position:relative;flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));padding-top:84px;border-bottom:6px solid var(--cream)}
+.dcol{position:relative;z-index:1}
+.dbar{position:absolute;left:27%;right:27%;bottom:0;height:max(8px,calc(var(--h)*(100% - 58px)));border-radius:16px 16px 4px 4px;background:var(--cream)}
+.dn{position:absolute;left:-10px;right:-10px;bottom:calc(max(8px,calc(var(--h)*(100% - 58px))) + 6px);text-align:center;font-size:40px;font-weight:var(--bold);line-height:1.1;color:var(--cream);text-shadow:0 0 10px var(--dark),0 0 4px var(--dark)}
+.dcol.top .dbar{background:var(--c2);box-shadow:0 0 44px 6px rgba(255,194,46,.5)}.dcol.top .dn{color:var(--c2);font-size:48px}
+.davg{position:absolute;top:0;bottom:0;width:0;margin-left:-3px;border-left:6px dashed var(--c1);z-index:0}
+.davg b{position:absolute;top:0;left:0;transform:translateX(-50%);white-space:nowrap;padding:6px 26px 9px;border-radius:99px;background:var(--c1);color:var(--dark);font-size:46px;line-height:1.1;font-weight:var(--bold)}
+.dlab{flex:none;display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));margin-top:10px}.dlab span{text-align:center;font-size:40px;font-weight:var(--semi);color:var(--cream)}
+/* 0~10점 눈금자(12/20 g, q.ruler): 크림색 자. 0.1마다 작은 눈금, 정수마다 큰 눈금과 숫자(40px). 질문 공개부터 정답 공개 두 번째 누름까지 같은 폭(1580px)과 자리 */
+.rstrip{position:relative;flex:none;width:1580px;height:76px;border-radius:14px;background:var(--cream);color:var(--dark);z-index:1}
+.rstrip svg{position:absolute;left:0;top:0;width:100%;height:26px}.rstrip line{stroke:var(--dark);stroke-width:3;opacity:.5}.rstrip line.mj{stroke-width:4;opacity:1}
+.rstrip span{position:absolute;bottom:3px;transform:translateX(-50%);font-size:40px;font-weight:var(--bold);line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.rneedle{position:absolute;top:-10px;bottom:-10px;width:10px;margin-left:-5px;border-radius:5px;background:var(--c1);box-shadow:0 0 0 3px var(--dark);z-index:2}
+/* 질문 공개·답 입력: 물음표 깃발이 0.5~9.5 사이를 천천히 오간다(9초에 한 번 건너감). 움직임을 줄인 화면에서는 깃발을 두지 않는다(멈춘 자리가 답처럼 보이지 않게) */
+.rul{position:relative;flex:none;width:1580px;padding-top:130px}
+.rflag{position:absolute;left:143.6px;bottom:76px;height:126px;width:0;border-left:6px solid var(--cream);margin-left:-3px;animation:rsweep 9s ease-in-out infinite alternate}
+.rflag b{position:absolute;left:0;top:0;padding:0 26px 4px 18px;border-radius:0 20px 20px 0;background:var(--c2);color:var(--dark);font-size:66px;line-height:1.1;font-weight:var(--bold);transform-origin:0 50%;animation:rwave 1.2s ease-in-out infinite alternate}
+@keyframes rsweep{from{left:143.6px}to{left:1436.4px}}@keyframes rwave{to{transform:skewY(-5deg) scaleX(.9)}}
+body.still .rflag{display:none}
+.rcap{margin-top:18px;text-align:center;font-size:40px;font-weight:var(--semi);color:var(--soft)}
+.box.mid.ruled .ask{font-size:104px}.box.mid.ruled>.want{margin-top:30px;font-size:60px}.box.mid.ruled>.rul{margin-top:50px}
+.send>.rul{margin:auto}.send.over>.rul{opacity:.55;transition:opacity .4s}
+.disp :is(.rflag b,.rstrip span){font-family:var(--disp);font-weight:400}
+/* 정답 공개 첫 누름(조별 예상): 제목 줄 오른쪽에 미제출 조, 눈금자 위에 조 이름표(조 번호 34px, 값 32px). 이름표는 가는 줄로 눈금자 위의 점(정확한 자리)을 가리킨다 */
+.rqrow{flex:none;display:flex;align-items:center;justify-content:space-between;gap:30px}.rqrow .q{flex:1;min-width:0}
+.rmiss{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:8px;max-width:48%;margin-top:8px;font-size:30px;font-weight:var(--semi);color:var(--soft)}.rmiss em{font-style:normal;margin-right:6px}.rmiss .b{font-size:32px;height:52px}
+.rone{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;justify-content:flex-end;padding-bottom:60px}
+.rpins{position:relative;flex:none;width:1580px}.rpins svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.rpins line{stroke:rgba(255,246,227,.6);stroke-width:3}.rpins circle{fill:var(--k);stroke:var(--dark);stroke-width:3}
+.pin{position:absolute;z-index:2;width:96px;margin-left:-48px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.pin .b{font-size:34px;height:52px;padding:0 .3em}.pin em{font-style:normal;padding:0 10px 1px;border-radius:10px;background:var(--dark);color:var(--cream);font-size:32px;font-weight:var(--bold);line-height:1.12}
+.rx{position:absolute;bottom:2px;padding:4px 20px 6px;border-radius:99px;background:var(--dark);box-shadow:inset 0 0 0 3px rgba(255,246,227,.45);color:var(--cream);font-size:30px;font-weight:var(--bold);line-height:1.2;white-space:nowrap}
+/* 정답 공개 두 번째 누름(정답과 분포): 작아진 정답 숫자는 왼쪽 위(0~4점의 낮은 막대 위 빈자리)에 두고, 막대·눈금자·조 번호가 화면 높이를 다 쓴다. 조 이름표는 번호만(34px), 정답에 가까운 조는 노랑 테두리 */
+.rbx .dwrap{position:relative;margin-top:0}.rbx .dtop{position:absolute;left:0;top:4px;width:680px;z-index:3}.rbx .dtop .roul{gap:8px}.rbx .dtop .roul p{font-size:42px}
+.rbx .dtop .reel{width:104px;height:138px;font-size:118px}.rbx .dtop .reels .dot{font-size:100px}.rbx .dtop .reels em{font-size:52px;padding-bottom:10px}
+.rchart{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
+.rchart .dbars{border-bottom:0;padding-top:80px}.rchart .dn{left:0;right:0}.rchart .davg{border-left:0;margin-left:0}.rchart .dln{position:absolute;left:-3px;top:0;bottom:0;border-left:6px dashed var(--c1)}
+.dn2 .pin{width:62px;margin-left:-31px}.dn2 .b{font-size:34px;height:58px;min-width:58px;padding:0 .16em}.dn2 .b i{display:none}
+.pin.near .b{box-shadow:0 0 0 5px var(--c2),0 0 24px 6px rgba(255,194,46,.6)}
+/* 정답 공개 뒤 추가 화면 ①(12/20 h, q.pie): 전체 분포 도넛. 조각은 보기 색, 기타는 회색. 바깥 이름표는 유형 38px, '% · 명' 32px. 가운데에 응답 수와 1위 */
+.pie{position:absolute;left:0;top:0;width:1580px;height:818px}.pie svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+.pie circle.sl{fill:none;stroke:var(--k)}.pie .ox{--k:#a9b5ad}.pie polyline{fill:none;stroke:var(--k);stroke-width:3;stroke-linejoin:round}
+.pl{position:absolute;display:flex;align-items:baseline;gap:12px;white-space:nowrap;transform:translateY(-50%);line-height:1.15}
+.pl b{font-size:38px;font-weight:var(--bold);color:var(--cream)}.pl span{font-size:32px;font-weight:var(--semi);color:var(--soft);font-variant-numeric:tabular-nums}
+.pl i{align-self:center;flex:none;width:20px;height:20px;border-radius:50%;background:var(--k)}
+.pc{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;white-space:nowrap}
+.pc small{font-size:32px;font-weight:var(--semi);color:var(--soft)}.pc em{font-style:normal;padding:2px 22px 5px;border-radius:99px;background:var(--c2);color:var(--dark);font-size:34px;font-weight:var(--bold)}
+.pc b{font-size:var(--fz,76px);line-height:1.05;color:var(--cream)}.pc span{font-size:36px;font-weight:var(--bold);color:var(--c2)}
+/* 추가 화면 ②(q.wall): 버킷리스트 원문 세 단. 단 위아래 끝은 흐리게(mask), 카드는 크림색에 짙은 글자 36px. 왼쪽 색 띠는 보기 색을 돌려 쓴다. 가운데 단만 아래로 흐른다 */
+.wtitle{flex:none;display:flex;align-items:baseline;gap:26px}.wtitle span{font-size:34px;font-weight:var(--semi);color:var(--soft)}
+.bwall{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:32px;margin-top:14px}
+.wcol{position:relative;min-height:0;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent);mask-image:linear-gradient(transparent,#000 10%,#000 90%,transparent)}
+.wtrack{display:flex;flex-direction:column;will-change:transform;animation:wflow 150s linear infinite}.wcol.c1 .wtrack{animation-direction:reverse}
+@keyframes wflow{to{transform:translateY(-50%)}}
+.wc{margin:0 0 18px;padding:16px 26px 18px 34px;border-radius:20px;background:var(--cream);color:var(--dark);font-size:36px;font-weight:var(--semi);line-height:1.3;word-break:keep-all;overflow-wrap:anywhere;box-shadow:inset 10px 0 0 var(--k)}
+.wc.wk0{--k:#ff9cc0}.wc.wk1{--k:#6ac8ff}.wc.wk2{--k:#52dfa4}.wc.wk3{--k:#ffc22e}.wc.wk4{--k:#c5a6ff}
+.disp :is(.pl b,.pc b){font-family:var(--disp);font-weight:400}
+/* 절반 폭 순위판(12/18 m): 보통 줄의 괄호 설명은 막대가 줄어드는 박자에 맞춰 작아지며 사라지고(가로 전체일 때는 보인다), 답 글자는 40px 아래로 줄이기 전에 띄어쓰기에서 두 줄(wh)로 접는다. 재는 동안에는 w2 */
+.box.sco .rw.fit:not(.key) .a small{transition:font-size .7s cubic-bezier(.45,0,.2,1),opacity .45s}
+.box.sco:not(.pre) .rw:not(.key) .a small{font-size:0;opacity:0}
+.rw.w2 .a,.box:not(.pre) .rw.wh .a{flex:1 1 0;min-width:0;white-space:normal;line-height:1.02;text-wrap:balance}
+.rw.w2 .ch,.box:not(.pre) .rw.wh .ch{flex:0 1 auto;max-width:40%}
+.rw .ch.many{white-space:nowrap}
+/* 선택 인원: 퍼센트 옆에 작은 글씨로 붙인다(cnt가 있는 문제, 예: MBTI). 퍼센트 숫자를 세는 연출이 글자를 바꿔도 남는다 */
+.rw .p[data-c]::after{content:attr(data-c);margin-left:.24em;font-size:.68em;font-weight:var(--bold);letter-spacing:-.03em;opacity:.82}
+.rw.key .p[data-c]::after{display:block;margin:-.04em 0 0;font-size:.5em;line-height:1.05}
+/* 정답 줄의 뜸(hush) 동안에는 인원을 숨겼다가, 답이 터질 때 함께 보인다 */
+.rw .p[data-c]::after{transition:opacity .3s}.rw:is(.hush,.shut) .p[data-c]::after{opacity:0}
+
+/* ── 점수 가림 문제(q.blind, 14·15번): 점수 구간 없이 정답판 아래에 봉인 도장만 둔다 ── */
+.box.blind .split .tail{display:flex;justify-content:flex-end;height:66px;margin-top:12px}
+.seal{display:inline-flex;align-items:center;gap:14px;margin-right:10px;padding:8px 28px 10px;border-radius:14px;background:var(--c2);color:var(--dark);font-size:38px;font-weight:var(--bold);letter-spacing:-.02em;white-space:nowrap;transform:rotate(-2deg);box-shadow:0 0 0 4px var(--dark),0 0 0 8px var(--c2)}
+.seal em{font-style:normal;font-size:32px;line-height:1.2;padding:1px 16px 3px;border-radius:99px;background:var(--c1)}
+/* ── 최종 순위 세 묶음(① 11등 이하 ② 4~10등 ③ 3등 이내) ──
+   제목 줄(ftl)과 단계 점(fdots), 대기 줄(wait: 조 번호순 이름표, 불린 조는 점선 빈칸 gone, ②가 끝나면 남은 조만 가운데로 top3), 이번 묶음 카드(fcs>fc, 닫힌 동안 shut), 공개 완료 줄(rest) */
+.ftl{display:flex;align-items:center;gap:26px;margin-top:8px;min-height:80px}.ftl .q{margin:0}
+.fdots{display:flex;gap:12px}.fdots i{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 4px var(--cream)}.fdots i.on{background:var(--c2);box-shadow:none}
+.wait{display:flex;align-items:center;gap:22px;height:104px;margin-top:6px}
+.wait .wl{flex:none;font-size:36px;font-weight:var(--semi);color:var(--soft);white-space:nowrap}.wait .wl b{margin-left:6px;font-size:44px;font-weight:var(--bold);color:var(--c2)}
+.wait .wq{flex:1;display:flex;justify-content:space-between;align-items:center}
+.wait .b{min-width:66px;height:66px;padding:0 .22em;font-size:34px}
+.wait .b.gone{background:none;color:transparent;outline:3px dashed rgba(255,246,227,.4);outline-offset:-3px}
+.wait.top3{justify-content:center}.wait.top3 .wq{flex:none;justify-content:center;gap:26px}.wait.top3 .b.gone{display:none}.wait.top3 .b{min-width:96px;height:96px;font-size:52px}
+.wait.top3 .w-a,.wait:not(.top3) .w-b{display:none}.wait.top3 .wl{font-size:44px;font-weight:var(--bold);color:var(--c2)}
+.wait.w3{height:auto;margin:0 0 0 auto;gap:14px;opacity:0;overflow:hidden}.wait.w3 .wl{font-size:36px;font-weight:var(--bold);color:var(--c2)}
+.fcs{flex:1;display:flex;justify-content:center;align-items:center;gap:16px;min-height:0}
+.fc{position:relative;min-width:0;height:362px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px 10px 26px;border-radius:24px;background:rgba(8,39,28,.82);box-shadow:inset 0 -12px 0 var(--k),inset 0 0 0 3px rgba(255,246,227,.16);text-align:center}
+.f1 .fc{height:380px;gap:18px}
+.fc>i{font-style:normal;font-size:40px;font-weight:var(--bold);line-height:1;padding:8px 22px 10px;border-radius:99px;background:var(--cream);color:var(--dark);white-space:nowrap}
+.fc .cs{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.fc .cs .b{position:relative;z-index:2;min-width:var(--d);height:var(--d);padding:0 .24em;font-size:calc(var(--d)*.52)}
+.fc>.num{font-size:50px;font-weight:var(--bold);line-height:1.1;letter-spacing:-.03em}
+.fc small{font-size:32px;font-weight:var(--semi);line-height:1.1;color:var(--c2);white-space:nowrap}
+.fc.shut{box-shadow:inset 0 -12px 0 rgba(255,246,227,.3),inset 0 0 0 3px rgba(255,246,227,.16)}.fc.shut :is(.cs,.num,small){visibility:hidden}
+.fc.shut::after{content:'?';position:absolute;left:50%;top:50%;translate:-50% -36%;width:110px;height:110px;border-radius:50%;display:grid;place-items:center;font-size:70px;font-weight:var(--bold);color:var(--soft);outline:4px dashed rgba(255,246,227,.45)}
+.fnone{font-size:44px;font-weight:var(--semi);color:var(--soft)}
+/* 최종 순위의 공개 완료 줄: 15개 조가 자기 결과를 읽을 수 있게 순위 글자도 36px로 키운다(중간 순위는 그대로) */
+.fin .rest div{display:grid;grid-template-columns:auto 1fr;grid-template-rows:40px 1fr;align-items:center;column-gap:8px;height:118px;padding:5px 12px 13px}
+.fin .rest div>i{position:static;grid-column:1/3;font-size:36px;line-height:1}
+.fin .rest .b{min-width:60px;height:60px;font-size:36px}.fin .rest span.num{justify-self:end;margin:0}
+.disp :is(.fc>i,.fc>.num,.seal,.wait .wl,.fnone){font-family:var(--disp);font-weight:400;letter-spacing:-.01em}
+.fin .pd small{font-size:32px}
+.fin .pd.r3>.num{line-height:1.05}
