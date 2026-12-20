@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>관리 · 부스터즈에게 물었습니다</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css?v=20261220k">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css?v=20261220n">
 <style>body{padding:16px}main{max-width:1280px;margin:0 auto;display:grid;gap:14px}h1{font-size:18px}h2{font-size:16px;margin-bottom:10px}.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font-size:14px;color:var(--muted)}.top b{color:var(--ink)}
 .btn.go{min-width:210px;font-size:20px;padding:16px 26px}.big{font-size:30px;font-weight:var(--semi);font-variant-numeric:tabular-nums}.ttl{font-size:17px;font-weight:var(--semi);margin:0 0 12px}.err{color:var(--red);font-weight:var(--semi);min-height:1.4em;font-size:14px;margin-top:8px}
 .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}.t{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--muted)}.t.got{background:#e9f0e6;border-color:#b9cdb9}.t div{display:flex;justify-content:space-between;align-items:center}.t b{font-size:16px;color:var(--ink)}.t select{width:100%;margin-top:7px;padding:7px 6px;font-size:15px;border:1px solid var(--line);border-radius:6px;background:#fffdf7}.t select:disabled{opacity:.6}.t .pt{margin-top:7px}.t .pt b{font-size:14px}.t .pt{gap:6px}.t .pt button{margin-left:6px;min-width:44px;min-height:32px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:#fffdf7;font-size:14px;font-weight:var(--semi);color:var(--ink)}
@@ -13,7 +13,7 @@ dialog{margin:auto;width:min(1000px,94vw);max-height:92vh;border:0;border-radius
 <body><div class="cutbar" role="alert">서버와 연결이 끊겼습니다. 다시 연결하는 중입니다.</div>
 <main><h1>부스터즈에게 물었습니다 · 관리 화면</h1><div class="top" id="top"></div><section class="card" id="ctl"></section><section class="card" id="teams"></section><section class="card" id="list"></section></main>
 <dialog id="qr"><h2>조별 입장 QR</h2><p class="note">각 조의 입력자가 자기 조 QR을 찍으면 바로 들어옵니다. 다른 조 QR은 보이지 않게 나눠 주세요.</p><div id="qrs"></div><div class="row"><button class="btn" onclick="print()">인쇄</button><button class="btn" data-c="close">닫기</button></div></dialog>
-<script src="fx.js?v=20261220k"></script><script src="guide.js?v=20261220k"></script><script src="backend.js?v=20261220k"></script><script src="net.js?v=20261220k"></script>
+<script src="fx.js?v=20261220n"></script><script src="guide.js?v=20261220n"></script><script src="backend.js?v=20261220n"></script><script src="net.js?v=20261220n"></script>
 <script>
 const KEY=decodeURIComponent(location.hash.slice(1)),flow=q=>[...(q===M.questions[0]?['lobby','guide']:[]),...(q.target?[]:['ready']),...(q.noq?[]:['question']),'answer','reveal',...(q.rank?['rank']:[])],VER=4,GN=window.Guide?.N||1,NAME={lobby:'입장·구호',guide:'진행 방법',ready:'대기',question:'질문 공개',answer:'이야기와 답 입력',reveal:'정답 공개',score:'점수',rank:'순위'};
 // 정답이 드러나는 순간(showAt, 휴대폰에 결과가 뜬다)과 점수 구간까지 끝나는 순간(endAt)까지의 시간(밀리초). fx.js의 연출 길이와 맞춘다

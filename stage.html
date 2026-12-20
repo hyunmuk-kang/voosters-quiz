@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>무대 · 부스터즈에게 물었습니다</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css?v=20261220k"><link rel="stylesheet" href="guide.css?v=20261220k">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&display=swap"><link rel="stylesheet" href="app.css?v=20261220n"><link rel="stylesheet" href="guide.css?v=20261220n">
 <style>body{background:#04140e;display:grid;place-items:center;overflow:hidden}.screen{width:min(100vw,177.78vh);border-radius:0}
 .cutmark{position:fixed;right:14px;bottom:12px;z-index:9;display:none;padding:10px 26px;border-radius:99px;background:#2a261f;color:#f8f3e7;font-size:28px;font-weight:700}body.cut .cutmark{display:block}</style></head>
-<body><div class="screen" id="screen"><canvas class="bgc" id="bg"></canvas><div class="stage" id="stage"></div><div class="wipe" id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><canvas class="fxc" id="fx"></canvas></div><div class="cutmark">다시 연결하는 중</div>
-<script src="vendor.js"></script><script src="bg.js?v=20261220k"></script><script src="fx.js?v=20261220k"></script><script src="guide.js?v=20261220k"></script><script src="backend.js?v=20261217d"></script><script src="net.js?v=20261217d"></script>
+<body><div class="screen" id="screen"><div class="stage" id="night" aria-hidden="true"><canvas id="nsky" width="1920" height="1080"></canvas><canvas id="nstars" width="1920" height="1080"></canvas><canvas id="nland" width="1920" height="1080"></canvas><svg id="nanim" viewBox="0 0 1920 1080"><defs><radialGradient id="nglow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffc22e" stop-opacity=".35"/><stop offset="1" stop-color="#ffc22e" stop-opacity="0"/></radialGradient><filter id="nrough" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="1" seed="2" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.7" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></defs></svg><div class="merry">Merry Christmas</div></div><div class="stage" id="under"></div><canvas class="bgc" id="bg"></canvas><canvas class="bgc" id="snow" width="1920" height="1080"></canvas><div class="stage" id="stage"></div><div class="wipe" id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><canvas class="fxc" id="fx"></canvas></div><div class="cutmark">다시 연결하는 중</div>
+<script src="vendor.js"></script><script src="bg.js?v=20261220n"></script><script src="fx.js?v=20261220n"></script><script src="night.js?v=20261220n"></script><script src="guide.js?v=20261220n"></script><script src="backend.js?v=20261217d"></script><script src="net.js?v=20261217d"></script>
 <script>
 let M=null,seen_run=0,surfed='',lit=new Set(),seen='',skipped='',sum='';
 document.body.classList.toggle('still',matchMedia('(prefers-reduced-motion:reduce)').matches);
@@ -32,9 +32,11 @@ const bare=n=>n.replace(/ \(.*\)$/,''),named=n=>{const a=bare(n),b=n.slice(a.len
 // 아직 들어오지 않은 조가 다섯 개 이하로 남으면 글자로도 알린다
 const yet=h=>{const L=[...Array(N).keys()].map(t=>t+1).filter(t=>!h.includes(t));return L.length&&L.length<6?'아직: '+L.map(t=>t+'조').join('·'):''};
 // 입장한 조: 휴대폰이 지금 연결되어 있거나(on) 구호를 적은 조(words)
-function draw(m){M=m;const S=m.state;if(!S)return;const here=[...new Set([...(m.on||[]),...Object.keys(m.words||{}).map(Number)])];setTimeout(()=>BG.guests(here,m.words||{}));const cnt=$('here');if(cnt){cnt.textContent=here.length;$('yet').textContent=yet(here);stg('.roll .b').forEach((e,t)=>e.classList.toggle('off',!here.includes(t+1)))}const q=S.q,s=S.step,first=!S.qi;let b='',fx='',cue={};
+function draw(m){M=m;const S=m.state;if(!S)return;const here=[...new Set([...(m.on||[]),...Object.keys(m.words||{}).map(Number)])];setTimeout(()=>BG.guests(here,m.words||{}));const cnt=$('here');if(cnt){cnt.textContent=here.length;$('yet').textContent=yet(here);stg('.roll .b').forEach((e,t)=>e.classList.toggle('off',!here.includes(t+1)))}const q=S.q,s=S.step,first=!S.qi;Night.show(s==='lobby'); // 입장 화면에서만 크레파스 밤 배경(새로 열거나 늦게 연 무대도 바로)
+  let b='',fx='',cue={},under='';
   const key=[S.run,S.qi,s,S.open].join(),fresh=key!==seen,step=seen.split(',').slice(0,3).join()!==[S.run,S.qi,s].join();
-  if(!fresh&&S.skip&&skipped!==key){skipped=key;if(TL)TL.progress(1);return}
+  // 건너뛰기는 연출을 연 시각(S.at)까지 넣어 견준다. 같은 단계를 다시 열어(이전 단계 → 다음) 또 건너뛰어도 그 연출을 끝낸다
+  if(!fresh&&S.skip&&skipped!==key+','+S.at){skipped=key+','+S.at;if(TL)TL.progress(1);return}
   const done=m.done||[],tot=JSON.stringify(S.base)+JSON.stringify(S.result?.sheet||'')+JSON.stringify(S.teams||''),fixed=sum!==tot&&['reveal','rank'].includes(s);sum=tot; // 점수를 직접 고치거나 관리 화면에서 답을 가리거나 조별 예상 화면에서 답을 고치면 연출 없이 다시 그린다
   if(!fresh&&!fixed&&s!=='answer')return;seen=key;
   const late=Net.now()-S.at>4000; // 도중에 새로 열린 무대는 지난 연출을 다시 틀지 않는다
@@ -97,25 +99,19 @@ function draw(m){M=m;const S=m.state;if(!S)return;const here=[...new Set([...(m.
       pod=`<div class="pod">${[1,0,2].filter(i=>G[i]).map(i=>`<div class="pd r${i+1}" data-n="${G[i].map(r=>r.t+1)}" style="height:${HH[i]}px;--d:${D(i)}px"><i>${last&&G[i].length>1?'공동 ':''}${ks[i]}등</i><b class="cs">${G[i].map(r=>chip(r.t+1)).join('')}</b><span class="num">${G[i][0].s}점</span>${!i&&gap>0?`<small>${ks[1]}등과 ${gap}점 차</small>`:''}</div>`).join('')}</div>`,
       rest=(L,nu=[])=>`<div class="rest n${Math.min(2,Math.ceil(L.length/6))}" style="${L.length?'':'display:none'}">${L.map(r=>`<div class="${tk(r.t+1)} ${nu.includes(r.t)?'nu':''}"><i>${last&&R.filter(o=>o.r===r.r).length>1?'공동 ':''}${r.r}등</i>${chip(r.t+1)}<span class="num">${r.s}점</span></div>`).join('')}</div>`;
     b=`<div class="box">${head}<b class="q">중간 순위</b>${pod}${rest(L)}</div>`;fx='rank';
-    /* 최종 순위는 운영자가 세 번 누른다(S.open 1·2·3): ① 11등 이하 ② 4~10등 ③ 3등 이내. 묶음은 순위 값으로 나누고(fx.js의 finRank), 같은 순위는 카드 하나에 '공동 N등'으로 함께 연다.
-       ①②: 제목 아래 대기 줄(조 번호순, 이미 불린 조는 점선 빈칸)과 이번 묶음의 카드, 그 아래 앞 묶음의 공개 완료 줄. ②가 끝나면 남은 이름표가 가운데로 모인다(top3).
-       ③: 중간 순위와 같은 시상대와 아래 카드. 남은 조 이름표(w3)는 제목 줄 오른쪽에 있다가 다 열리면 사라진다. 화면의 기본 모습은 언제나 그 묶음이 다 열린 상태다 */
-    if(last){const g=finRank(S.res.map((r,t)=>S.base[t]+r)).g,op=Math.min(3,Math.max(1,S.open||1)),ts=a=>a.flat().map(r=>r.t),t1=ts(g[1]),t2=ts(g[2]),out=op<2?t1:[...t1,...t2],
-        wchip=(n,c='')=>chip(n,c).replace('<span ','<span data-n="'+n+'" '),dots=`<span class="fdots">${[1,2,3].map(k=>`<i class="${k<=op?'on':''}"></i>`).join('')}</span>`,top3=N-t1.length-t2.length===3?'TOP 3':'마지막 남은 조';
-      if(op>2)b=`<div class="box fin f3">${head}<div class="ftl"><b class="q">최종 순위</b>${dots}<span class="wait w3"><span class="wl">${top3}</span>${G.flat().map(r=>r.t+1).sort((a,b)=>a-b).map(n=>wchip(n,'gone')).join('')}</span></div>${pod}${rest(L,t2)}</div>`;
-      else{const C=g[op],gapP=op>1&&C.length?g[3].at(-1)[0].s-C.at(-1)[0].s:0,
-          fc=(A,k)=>{const m=A.length,wide=op>1&&k===C.length-1&&gapP>0;return `<div class="fc ${tk(A[0].t+1)}" data-n="${A.map(r=>r.t+1)}" style="flex:${Math.min(m,6)+(wide?.35:0)} 1 0;max-width:${m<2?wide?340:300:m*160+60}px;--d:${m<2?116:m<3?88:76}px"><i>${m>1?'공동 ':''}${A[0].r}등</i><b class="cs">${A.map(r=>chip(r.t+1)).join('')}</b><span class="num">${A[0].s}점</span>${op>1&&k===C.length-1&&gapP>0?`<small>시상대까지 ${gapP}점</small>`:''}</div>`};
-        b=`<div class="box fin f${op}">${head}<div class="ftl"><b class="q">최종 순위</b>${dots}</div><div class="wait ${op>1?'top3':''}"><span class="wl"><span class="w-a">아직 안 불린 조 <b>${N-out.length}</b></span><span class="w-b">${top3}</span></span><div class="wq">${[...Array(N).keys()].map(t=>wchip(t+1,out.includes(t)?'gone':'')).join('')}</div></div><div class="fcs">${C.length?C.map(fc).join(''):'<p class="fnone">공동 순위로 다음 발표에 함께 공개됩니다</p>'}</div>${rest(R.filter(r=>op>1&&t1.includes(r.t)),t1)}</div>`}
-      fx='fin'+op;
+    /* 최종 순위는 운영자가 세 번 누른다(S.open 1·2·3): ① 11등 이하 ② 4~10등 ③ 3등 이내. 화면은 '부릉 그랑프리' 판 하나(fx.js의 gpHTML)이고, 기본 모습은 언제나 그 묶음이 다 열린 상태다.
+       왕관 요정은 ③이 열린 뒤에만 1등 이름표 위에 선다 */
+    if(last){const V=gpHTML(S);b=V.b;under=V.under;fx=V.fx;cue.end=()=>BG.crown(V.crown);
       // 세 묶음 뒤의 마무리(open 4): 버킷리스트 원문이 세 단으로 계속 흐른다. 운영자가 끝낼 때까지 이 화면이다
-      if(S.open>3&&S.result?.wall){b=`<div class="box wallq">${head}${wallHTML(S,q)}</div>`;fx='wall'}}
-    cue.end=()=>{const e=stg('.pd.r1')[0],p=e&&at(e),t=e?.dataset.n.split(',')||[];BG.crown(t.length>4?[]:t.map((n,i)=>({x:p.x+(i-(t.length-1)/2)*124,y:p.y-p.h/2+2,k:.92,tm:+n})))}}
+      if(S.open>3&&S.result?.wall){b=`<div class="box wallq">${head}${wallHTML(S,q)}</div>`;fx='wall';under='';cue.end=()=>BG.crown([])}}
+    else cue.end=()=>{const e=stg('.pd.r1')[0],p=e&&at(e),t=e?.dataset.n.split(',')||[];BG.crown(t.length>4?[]:t.map((n,i)=>({x:p.x+(i-(t.length-1)/2)*124,y:p.y-p.h/2+2,k:.92,tm:+n})))}}
+  $('under').innerHTML=under;
   $('stage').innerHTML=`<div class="sheet ${step&&!late?'fresh':''}">${b}<div class="spot"></div><div class="flash"></div></div>`;fitRows();fitStrip();fitSheet();fitWall();tick();
   // 최종 순위에는 '4초 지나면 연출 생략'을 적용하지 않는다. 새로 열린 무대는 묶음을 연 시각(S.at)에서 지난 만큼 연출을 감아 이어 가고, 연출 길이가 지났으면 끝난 모습을 그린다
   const fin=s==='rank'&&q.rank==='final',el=(Net.now()-S.at)/1000,play=fin?fresh&&!S.skip&&el<(S.open>3?WALLB.intro:finLen(Math.min(3,Math.max(1,S.open||1)),S.res.map((r,t)=>S.base[t]+r))):fresh&&!late&&!S.skip;
   choreo(play?fx:'',q,cue);if(fin&&play&&el>.5&&TL)TL.time(el);
   if(s==='answer')after()}
-new ResizeObserver(([e])=>$('stage').style.transform=`scale(${e.contentRect.width/1920})`).observe($('screen'));
+new ResizeObserver(([e])=>$('stage').style.transform=$('under').style.transform=$('night').style.transform=`scale(${e.contentRect.width/1920})`).observe($('screen'));
 document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});
 setInterval(tick,100);Net.connect('stage','',draw);
 </script></body></html>

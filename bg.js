@@ -247,8 +247,9 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
   function star_(q,g0,T){const a=crew[holder],b=crew[3-holder],P=m=>{const h=palm(m.x,g0,m.k,Math.sin(m.f*Math.PI/2),q[m.i],1);return[h[0]+8*m.f,h[1]-22]},A=P(b),B=P(a),u=ease(toss);put(1,2,A[0]+(B[0]-A[0])*u,A[1]+(B[1]-A[1])*u-90*u*(1-u)*(toss<1?4:0)*.6,42*(fall>=0?held:1),T*1.2)}
   function paint(){const k=K=cv.width/1920,T=tick;E.tick();g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,1920,1080);
     // 초록 위 초록 햇살. 어지럽지 않게 멈춰 있고, 입장 화면에서만 천천히 돌며 조금 밝아진다. 그때만 색종이가 떨어지고 폭죽이 터진다
-    g.save();g.translate(960,540);g.rotate(sun);g.fillStyle=`rgba(120,255,190,${.045+.04*gala})`;for(let i=0;i<14;i++){g.beginPath();g.moveTo(0,0);const a=i*Math.PI/7;g.lineTo(1300*Math.cos(a),1300*Math.sin(a));g.lineTo(1300*Math.cos(a+.224),1300*Math.sin(a+.224));g.fill()}g.restore();
-    if(gala>.01){for(const p of conf)paper(p,gala*.92);for(const p of bits)if(p.c>=0)paper(p,gala*(1-ease((p.t/p.len-.7)*3.4)));g.globalAlpha=1;g.setTransform(k,0,0,k,0,0)}
+    // 밤 배경(window.NIGHT, 입장 화면의 크레파스 밤하늘, night.js)일 때는 햇살과 떨어지는 색종이만 건너뛴다. 요정·말풍선·눈싸움·폭죽은 그대로
+    if(!window.NIGHT){g.save();g.translate(960,540);g.rotate(sun);g.fillStyle=`rgba(120,255,190,${.045+.04*gala})`;for(let i=0;i<14;i++){g.beginPath();g.moveTo(0,0);const a=i*Math.PI/7;g.lineTo(1300*Math.cos(a),1300*Math.sin(a));g.lineTo(1300*Math.cos(a+.224),1300*Math.sin(a+.224));g.fill()}g.restore()}
+    if(gala>.01){if(!window.NIGHT)for(const p of conf)paper(p,gala*.92);for(const p of bits)if(p.c>=0)paper(p,gala*(1-ease((p.t/p.len-.7)*3.4)));g.globalAlpha=1;g.setTransform(k,0,0,k,0,0)}
     // 질문 둘레에 놓인 장식(제자리에서 조금씩만 흔들린다): 전구 줄과 두 요정 가까이에서는 작아져 사라졌다가 지나가면 다시 커진다
     if(w[4]>.01&&(w[4]<.97||T-wordT>.5)){const a=hook.words?.()||[];if(a.length)words=a;wordT=T}
     if(w[4]>.01)for(let i=0;i<16;i++){const a=i*Math.PI/8+.2,h=Math.abs(Math.sin(Math.PI*(beat*.5+i*.5))),x=960+856*Math.cos(a),y=585+430*Math.sin(a),s=clear(x,y,i%2?43:56)*ease((y-165)/90)*ease((Math.min(Math.hypot(x-150,(y-930)*.8),Math.hypot(x-1770,(y-930)*.8))-165)/80);put([1,0,3,2,5,6,7,4][i%8],(i*2)%5,x,y,(i%2?80:104)*w[4]*s*(1+.07*h),Math.sin(T*1.2+i)*.35)}
