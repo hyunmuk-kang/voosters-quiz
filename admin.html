@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>관리 · 부스터즈에게 물었습니다</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css?v=20261220n">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css?v=20261221a">
 <style>body{padding:16px}main{max-width:1280px;margin:0 auto;display:grid;gap:14px}h1{font-size:18px}h2{font-size:16px;margin-bottom:10px}.top{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;font-size:14px;color:var(--muted)}.top b{color:var(--ink)}
 .btn.go{min-width:210px;font-size:20px;padding:16px 26px}.big{font-size:30px;font-weight:var(--semi);font-variant-numeric:tabular-nums}.ttl{font-size:17px;font-weight:var(--semi);margin:0 0 12px}.err{color:var(--red);font-weight:var(--semi);min-height:1.4em;font-size:14px;margin-top:8px}
 .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}.t{border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:13px;color:var(--muted)}.t.got{background:#e9f0e6;border-color:#b9cdb9}.t div{display:flex;justify-content:space-between;align-items:center}.t b{font-size:16px;color:var(--ink)}.t select{width:100%;margin-top:7px;padding:7px 6px;font-size:15px;border:1px solid var(--line);border-radius:6px;background:#fffdf7}.t select:disabled{opacity:.6}.t .pt{margin-top:7px}.t .pt b{font-size:14px}.t .pt{gap:6px}.t .pt button{margin-left:6px;min-width:44px;min-height:32px;padding:4px 8px;border:1px solid var(--line);border-radius:8px;background:#fffdf7;font-size:14px;font-weight:var(--semi);color:var(--ink)}
@@ -13,7 +13,7 @@ dialog{margin:auto;width:min(1000px,94vw);max-height:92vh;border:0;border-radius
 <body><div class="cutbar" role="alert">서버와 연결이 끊겼습니다. 다시 연결하는 중입니다.</div>
 <main><h1>부스터즈에게 물었습니다 · 관리 화면</h1><div class="top" id="top"></div><section class="card" id="ctl"></section><section class="card" id="teams"></section><section class="card" id="list"></section></main>
 <dialog id="qr"><h2>조별 입장 QR</h2><p class="note">각 조의 입력자가 자기 조 QR을 찍으면 바로 들어옵니다. 다른 조 QR은 보이지 않게 나눠 주세요.</p><div id="qrs"></div><div class="row"><button class="btn" onclick="print()">인쇄</button><button class="btn" data-c="close">닫기</button></div></dialog>
-<script src="fx.js?v=20261220n"></script><script src="guide.js?v=20261220n"></script><script src="backend.js?v=20261220n"></script><script src="net.js?v=20261220n"></script>
+<script src="fx.js?v=20261221a"></script><script src="guide.js?v=20261221a"></script><script src="backend.js?v=20261221a"></script><script src="net.js?v=20261221a"></script>
 <script>
 const KEY=decodeURIComponent(location.hash.slice(1)),flow=q=>[...(q===M.questions[0]?['lobby','guide']:[]),...(q.target?[]:['ready']),...(q.noq?[]:['question']),'answer','reveal',...(q.rank?['rank']:[])],VER=4,GN=window.Guide?.N||1,NAME={lobby:'입장·구호',guide:'진행 방법',ready:'대기',question:'질문 공개',answer:'이야기와 답 입력',reveal:'정답 공개',score:'점수',rank:'순위'};
 // 정답이 드러나는 순간(showAt, 휴대폰에 결과가 뜬다)과 점수 구간까지 끝나는 순간(endAt)까지의 시간(밀리초). fx.js의 연출 길이와 맞춘다
@@ -25,7 +25,8 @@ const left=()=>Math.max(0,((M?.state?.due||0)-Net.now())/1000),pub=({secret,...q
 const picks=()=>[...Array(N).keys()].map(t=>M.ans[t+1]?.v??null);
 const fresh=(qi,step=flow(M.questions[qi])[0])=>({ver:VER,run:Date.now(),qi,n:M.questions.length,q:seen(qi,step),step,open:0,at:Net.now(),base:base(qi)});
 // base는 from번부터 to번까지를 뺀 합계다. 라운드는 앞의 순위 화면 다음 문제부터 시작한다
-const base=(from,to=from)=>[...Array(N).keys()].map(t=>Object.entries(M.priv.res||{}).reduce((a,[k,r])=>a+(+k>=from&&+k<=to?0:r[t]),M.priv.adj?.[t]||0));
+// 점수 가림 문제(blind, 14·15번)에서 얻은 점수는 최종 순위의 세 번째 묶음을 열기(priv.fin) 전까지 어느 화면의 합계에도 넣지 않는다(문제 순서에서 앞 문제로 옮겨 가도 무대·휴대폰 합계와 순위로 새지 않게). 최종 순위는 라운드 점수(res)로 따로 더하므로 전부 들어간다
+const base=(from,to=from)=>[...Array(N).keys()].map(t=>Object.entries(M.priv.res||{}).reduce((a,[k,r])=>a+(+k>=from&&+k<=to||M.questions[k]?.blind&&!M.priv.fin?0:r[t]),M.priv.adj?.[t]||0));
 const start=qi=>{while(qi&&!M.questions[qi-1].rank)qi--;return qi};
 const finEnd=(op,b,res)=>Net.now()+Math.round((finLen(op,res.map((r,t)=>b[t]+r))+.4)*1000),finOn=()=>M.state.step==='rank'&&M.questions[M.state.qi].rank==='final';
 async function send(body){if(busy)return;busy=true;msg='';draw();const r=await Net.post('/admin',{key:KEY,rev:M.rev,...body},1);busy=false;moved=Date.now();if(r.error&&r.status!==409)msg=r.error;draw()}
@@ -35,7 +36,7 @@ const push=(o,x={})=>send({op:'state',state:{...M.state,skip:false,at:Net.now(),
 // 진행 방법(guide)은 open이 장 번호다(0부터 GN-1)
 function go(step,open=0){const qi=M.state.qi,q=M.questions[qi],sec=step==='answer'?q.time||60:0,due=sec?Net.now()+sec*1000:0,o={step,q:seen(qi,step),open,total:sec,due,endsAt:due,hint:0};
   // 최종 순위(q.rank==='final')는 세 번 누른다: open 1(11등 이하), 2(4~10등), 3(3등 이내). endAt은 그 묶음의 무대 연출이 끝나는 시각(fx.js의 finLen)이고, 그동안은 다음으로 넘어가지 않는다
-  if(step==='rank'){const a=start(qi),R=M.priv.res||{},b=base(a,qi),res=[...Array(N).keys()].map(t=>{let n=0;for(let j=a;j<=qi;j++)n+=R[j]?.[t]||0;return n});return push({...o,open:1,span:[a,qi],base:b,res,...(q.rank==='final'?{endAt:finEnd(1,b,res)}:{})})}
+  if(step==='rank'){const a=start(qi),R=M.priv.res||{},b=base(a,qi),res=[...Array(N).keys()].map(t=>{let n=0;for(let j=a;j<=qi;j++)n+=R[j]?.[t]||0;return n});return push({...o,open:1,span:[a,qi],base:b,res,endAt:q.rank==='final'?finEnd(1,b,res):Net.now()+Math.round((midLen(res.map((r,t)=>b[t]+r))+.3)*1000)})}
   if(step==='reveal')o.teams=picks();
   Object.assign(o,{base:base(qi),result:step==='reveal'?result(q,0):null,res:null,bonus:null});
   // 조별 답 표로 여는 이름 문제는 닫힌 판(빈 줄) 화면 없이 마감과 동시에 표를 편다(reveal()의 첫 번째 누름과 같은 상태)
@@ -76,7 +77,7 @@ const fast=q=>{const F=q.secret.fast,G=q.secret.grade;if(!F)return[];
   return[...Array(N).keys()].filter(t=>M.ans[t+1]).map(t=>[t,ok(q,t).filter(Boolean).length]).filter(([,c])=>G?c>0:c===q.fields.length)
     .sort((a,b)=>(G?b[1]-a[1]:0)||M.ans[a[0]+1].at-M.ans[b[0]+1].at||a[0]-b[0]).slice(0,F.length).map(([t],k)=>[t+1,F[k]])};
 // 숫자 답은 문제에 정한 소수 자리(dp)까지 반올림해서 본다(예전 휴대폰 화면이 둘째 자리까지 보내도 채점은 첫째 자리 기준). 0.05 같은 값이 내려가지 않게 한 자리 더 본 뒤 반올림한다
-const dpr=(q,v)=>{if(q.dp==null)return+v;const k=10**q.dp;return Math.round(Math.round(+v*k*10)/10)/k};
+const dpr=(q,v)=>{if(q.dp==null)return+v;const k=10**q.dp;return Math.round(+v*k+1e-6)/k}; // 한 번만 반올림한다(7.349 → 7.3, 7.35 → 7.4). 1e-6은 7.35×10이 73.49999…가 되는 부동소수 오차 보정
 const band=(q,v)=>{if(v==null||v==='')return-1;const d=Math.round(Math.abs(dpr(q,v)-q.secret.answer)*1000)/1000;const k=q.secret.bands.findIndex(([b])=>d<=b);return k<0?q.secret.bands.length:k};
 // 이름 맞히기(그림·사진 세 칸) 정답 공개 표: 조마다 세 칸에 적은 답과 칸별 맞힌 정답 번호(slot, 순서 무관·판정 덮어쓰기 반영). 관리 화면에서 가린 답(priv.hide)은 null로 보내 무대에 ■■■로 뜬다. 정답 공개 첫 누름 때만 보낸다
 const sheet=q=>{const H=M.priv.hide?.[M.state.qi]||{};return[...Array(N).keys()].map(t=>{const a=M.ans[t+1];if(!a)return{t:t+1,v:null};const v=a.v||[];return{t:t+1,v:q.fields.map((_,k)=>H[t+1]?.[k]?null:String(v[k]??'')),r:slot(q,t,v)}})};
@@ -106,7 +107,7 @@ function reveal(){const S=M.state,q=M.questions[S.qi];let o={open:1,result:resul
   push({...o,teams,res,bonus,showAt:at,endAt:end||(q.blind?at+Math.round((SEAL+.3)*1000):at+TALLY+(q.type==='duel'?400:0))},{priv:{...M.priv,res:{...M.priv.res,[M.state.qi]:res}}})}
 // 두 번 눌려도 한 단계만 넘어가게 0.6초 동안은 다시 받지 않는다(다음, 이전, 건너뛰기, 문제 이동 모두). 확인창을 닫은 시각도 센다
 const hot=()=>!M?.state||M.state.ver!==VER||busy||Date.now()-moved<600,ask=t=>{const y=confirm(t);moved=Date.now();return y};
-const playing=()=>{const S=M.state;return(S.step==='reveal'&&(S.res||S.open)||finOn())&&Net.now()<S.endAt&&!S.skip},sheetMore=()=>{const S=M.state;return S.step==='reveal'&&SHEETQ(M.questions[S.qi])&&S.open===1},distMore=()=>{const S=M.state;return S.step==='reveal'&&DISTQ(M.questions[S.qi])&&S.open>=1&&S.open<3},extraMore=()=>{const S=M.state,q=M.questions[S.qi];return S.step==='reveal'&&!!(q.pie||q.wall&&q.rank!=='final')&&S.open===1&&!!S.res},early=()=>M.state.step==='answer'&&left()>0&&Object.keys(M.ans).length<N;
+const playing=()=>{const S=M.state;return(S.step==='reveal'&&(S.res||S.open)||S.step==='rank')&&Net.now()<S.endAt&&!S.skip},sheetMore=()=>{const S=M.state;return S.step==='reveal'&&SHEETQ(M.questions[S.qi])&&S.open===1},distMore=()=>{const S=M.state;return S.step==='reveal'&&DISTQ(M.questions[S.qi])&&S.open>=1&&S.open<3},extraMore=()=>{const S=M.state,q=M.questions[S.qi];return S.step==='reveal'&&!!(q.pie||q.wall&&q.rank!=='final')&&S.open===1&&!!S.res},early=()=>M.state.step==='answer'&&left()>0&&Object.keys(M.ans).length<N;
 // 정답 공개 연출 중에는 다음으로 넘어가지 않는다(건너뛰기는 따로 누른다). 시간이 남았고 안 낸 조가 있으면 마감하기 전에 묻는다
 async function next(){if(hot()||playing())return;
   if(early()&&!ask(`아직 ${Math.ceil(left())}초 남았고 ${N-Object.keys(M.ans).length}개 조가 답을 내지 않았습니다.\n지금 마감하면 내지 않은 조는 0점입니다. 마감하고 정답 공개로 넘어갈까요?`))return;
@@ -114,13 +115,13 @@ async function next(){if(hot()||playing())return;
   if(S.step==='guide'&&S.open<GN-1)return push({open:S.open+1});
   if(S.step==='reveal'&&(!S.open||sheetMore()||distMore()||extraMore()))return reveal();
   // 최종 순위의 다음 묶음. 빈 묶음도 한 번 누른다(무대에 안내만 뜬다). 세 묶음이 끝난 뒤 한 번 더 누르면 버킷리스트 원문 흐름(open 4, q.wall이 있을 때)으로 마무리한다. 원문은 이때만 싣는다
-  if(finOn()){if(S.open<3)push({open:S.open+1,endAt:finEnd(S.open+1,S.base,S.res)});else if(S.open===3&&q.wall)push({open:4,result:{...S.result,wall:q.secret.texts},endAt:Net.now()+Math.round(WALLB.intro*1000)});return}
+  if(finOn()){if(S.open<3)push({open:S.open+1,endAt:finEnd(S.open+1,S.base,S.res)},S.open===2?{priv:{...M.priv,fin:1}}:{});else if(S.open===3&&q.wall)push({open:4,result:{...S.result,wall:q.secret.texts},endAt:Net.now()+Math.round(WALLB.intro*1000)});return}
   if(i<F.length-1)go(F[i+1]);else if(S.qi<M.questions.length-1)jump(S.qi+1)}
 // 대기 화면이 없는 문제(3등을 맞혀라)는 질문 공개에서 시작하므로 이전 답과 점수를 여기서 지운다
 const jump=qi=>{if(flow(M.questions[qi])[0]!=='question')return send({op:'state',state:fresh(qi)});const res={...M.priv.res};delete res[qi];M.priv={...M.priv,res};send({op:'state',state:fresh(qi),priv:M.priv,clear:true})};
 const skip=()=>{const S=M.state;if(!hot()&&playing())push({skip:true,at:S.at,...(S.showAt?{showAt:Math.min(S.showAt,Net.now())}:{}),endAt:Net.now()})}; // 연출만 바로 끝낸다
 // 이전으로 가면 지워지는 것이 있는 단계에서는 무엇이 지워지는지 먼저 묻는다
-const LOSE={answer:()=>`질문 공개로 돌아가면 이번 문제에 낸 답 ${Object.keys(M.ans).length}개가 모두 지워집니다.`,reveal:()=>'답 입력으로 돌아가면 이번 문제의 점수가 지워지고 시간이 처음부터 다시 갑니다(낸 답은 남습니다).',rank:()=>'정답 공개 전으로 돌아가면 이번 문제의 점수가 지워지고 정답을 다시 열어야 합니다.'};
+const LOSE={answer:()=>`질문 공개로 돌아가면 이번 문제에 낸 답 ${Object.keys(M.ans).length}개가 모두 지워집니다.`,reveal:()=>'답 입력으로 돌아가면 이번 문제의 점수가 지워지고 시간이 처음부터 다시 갑니다(낸 답은 남습니다).\n정답이 이미 공개되어, 답 입력이 다시 열리면 정답을 본 조가 답을 고칠 수 있습니다.',rank:()=>'정답 공개 전으로 돌아가면 이번 문제의 점수가 지워지고 정답을 다시 열어야 합니다.'};
 const back=()=>{if(hot())return;const S=M.state,q=M.questions[S.qi],F=flow(q),i=F.indexOf(S.step);if(S.step==='guide'&&S.open)return push({open:S.open-1});
   // 최종 순위의 둘째·셋째 묶음에서는 지우는 것 없이 앞 묶음이 다 열린 화면으로 돌아간다(at을 한참 앞당겨 무대가 연출 없이 끝난 모습을 그리게 한다)
   if(finOn()&&S.open>1){const{wall,...R}=S.result||{};return push({open:S.open-1,result:R,at:Net.now()-600000,endAt:Net.now()})}

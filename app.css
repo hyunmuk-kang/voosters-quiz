@@ -1,5 +1,5 @@
 /* 서체는 Pretendard 하나. 크기는 1.5배씩 커지는 여섯 단계. 색은 짙은 초록 바탕에 다섯 가지 색종이(빨강·분홍·노랑·하늘·민트)와 크림 */
-:root{--font:"Pretendard","Pretendard Variable","Malgun Gothic",sans-serif;--reg:500;--semi:700;--bold:800;
+:root{--font:"Pretendard","Pretendard Variable","Malgun Gothic","Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;--reg:500;--semi:700;--bold:800;
  --s1:32px;--s2:48px;--s3:72px;--s4:106px;--s5:164px;
  --c0:#f23c30;--c1:#ff9cc0;--c2:#ffc22e;--c3:#6ac8ff;--c4:#52dfa4;--cream:#fff6e3;--dark:#08271c;--night:#0b3b2a;
  --ink:#2a261f;--green:#143a2e;--red:#c42a22;--line:#ddd5c4;--muted:#62584a;--paper:url("img/paper.jpg")}
@@ -143,7 +143,7 @@ em.x2{display:inline-block;margin-left:.5em;padding:.12em .6em .16em;border-radi
 .sd .p{font-size:clamp(90px,calc(46cqw*var(--pk,1)),260px);font-weight:var(--bold);line-height:.9;letter-spacing:-.055em}
 .sd.win{z-index:1;box-shadow:0 0 0 10px var(--c2)}.tug.pend .sd.win{box-shadow:none}.sd.lose,.sd+.sd.lose{background:rgba(8,39,28,.75);color:rgba(255,246,227,.6)}
 .sd .ok{display:inline-block;margin-left:22px;padding:8px 24px;border-radius:99px;background:var(--c0);color:var(--cream);font-size:40px;letter-spacing:0;vertical-align:12px}.sd+.sd .ok{margin:0 22px 0 0}
-.picks{display:flex;justify-content:space-between;gap:40px;margin-top:24px}.picks div{display:flex;flex-wrap:wrap;gap:6px;min-width:0}.picks div+div{justify-content:flex-end}.picks .b{min-width:46px;height:46px;font-size:27px}
+.picks{display:flex;justify-content:space-between;gap:40px;margin-top:24px}.picks div{display:flex;flex-wrap:wrap;gap:6px;min-width:0}.picks div+div{justify-content:flex-end}.picks .b{min-width:54px;height:54px;font-size:32px}
 
 /* 점수: 조 색 막대 위에 이번에 얻은 만큼 사탕 줄무늬가 쌓인다. 줄무늬는 점수가 오르는 동안(run)만 돌고 끝나면 멈춘다 */
 .cols15{flex:1;margin-top:14px;display:flex;align-items:flex-end;gap:14px;min-height:0}
@@ -280,7 +280,7 @@ body.still *{animation:none!important;transition:none!important}
 .rk15{flex:1;display:flex;flex-direction:column;gap:6px;margin-top:22px;min-height:0}
 .rr{position:relative;flex:1 1 0;min-height:0;max-height:62px;display:flex;align-items:center;gap:10px;padding:0 16px 0 8px;border-radius:12px;background:rgba(8,39,28,.8);box-shadow:inset 0 0 0 2px rgba(255,246,227,.35);white-space:nowrap;line-height:1}
 .rr.first{box-shadow:inset 0 0 0 5px var(--c2);background:linear-gradient(rgba(255,194,46,.16),rgba(255,194,46,.16)),rgba(8,39,28,.8)}.rr.first .tt{color:var(--c2)}
-.rr .rn{flex:0 0 66px;text-align:right;font-size:36px;font-weight:var(--bold);letter-spacing:-.04em;color:var(--soft)}.rr .rn small{font-size:.66em;margin-left:1px}.rr.first .rn{color:var(--c2)}
+.rr .rn{flex:0 0 72px;text-align:right;font-size:36px;font-weight:var(--bold);letter-spacing:-.04em;color:var(--soft)}.rr .rn small{font-size:28px;margin-left:1px}.rr.first .rn{color:var(--c2)}
 .rr .b{min-width:46px;height:46px;padding:0 .2em;font-size:27px}
 .rr .st{flex:1;min-width:0;height:58%;display:flex;border-radius:0 8px 8px 0;overflow:hidden}
 .rr .was{position:relative;flex:none;background:var(--k)}.rr .was::before{content:"";position:absolute;inset:0;background:var(--pat);opacity:.5}
@@ -539,3 +539,6 @@ body.night #night,body.night #snow{opacity:1;visibility:visible;transition:opaci
 body.night .roll .b.off{background:rgba(7,15,41,.55)}
 body.night .roll small{font-size:38px}
 body.night .lob .call{text-shadow:0 2px 12px rgba(7,15,41,.6)}
+/* 작은 글자 키우기(QA): 중간 순위 아래 카드의 순위 글자, 정답 줄에 조가 몰려 '조'를 뺀 이름표의 숫자 */
+.rest div>i{top:2px;font-size:28px}
+.rw.key .ch.tight .b,.box:not(.pre) .rw.key.th .ch .b,.box.pre .rw.key.tf .ch .b{font-size:calc(var(--d,54px)*.68)}

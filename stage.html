@@ -1,10 +1,10 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1"><title>무대 · 부스터즈에게 물었습니다</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&display=swap"><link rel="stylesheet" href="app.css?v=20261220n"><link rel="stylesheet" href="guide.css?v=20261220n">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat+Brush&display=swap"><link rel="stylesheet" href="app.css?v=20261221a"><link rel="stylesheet" href="guide.css?v=20261221a">
 <style>body{background:#04140e;display:grid;place-items:center;overflow:hidden}.screen{width:min(100vw,177.78vh);border-radius:0}
 .cutmark{position:fixed;right:14px;bottom:12px;z-index:9;display:none;padding:10px 26px;border-radius:99px;background:#2a261f;color:#f8f3e7;font-size:28px;font-weight:700}body.cut .cutmark{display:block}</style></head>
 <body><div class="screen" id="screen"><div class="stage" id="night" aria-hidden="true"><canvas id="nsky" width="1920" height="1080"></canvas><canvas id="nstars" width="1920" height="1080"></canvas><canvas id="nland" width="1920" height="1080"></canvas><svg id="nanim" viewBox="0 0 1920 1080"><defs><radialGradient id="nglow"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/><stop offset=".35" stop-color="#ffc22e" stop-opacity=".35"/><stop offset="1" stop-color="#ffc22e" stop-opacity="0"/></radialGradient><filter id="nrough" x="-5%" y="-20%" width="110%" height="140%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="2" seed="7" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="5" xChannelSelector="R" yChannelSelector="G" result="d"/><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="1" seed="2" result="g"/><feColorMatrix in="g" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -1.3 1.7" result="m"/><feComposite in="d" in2="m" operator="in"/></filter></defs></svg><div class="merry">Merry Christmas</div></div><div class="stage" id="under"></div><canvas class="bgc" id="bg"></canvas><canvas class="bgc" id="snow" width="1920" height="1080"></canvas><div class="stage" id="stage"></div><div class="wipe" id="wipe" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><canvas class="fxc" id="fx"></canvas></div><div class="cutmark">다시 연결하는 중</div>
-<script src="vendor.js"></script><script src="bg.js?v=20261220n"></script><script src="fx.js?v=20261220n"></script><script src="night.js?v=20261220n"></script><script src="guide.js?v=20261220n"></script><script src="backend.js?v=20261217d"></script><script src="net.js?v=20261217d"></script>
+<script src="vendor.js"></script><script src="bg.js?v=20261221a"></script><script src="fx.js?v=20261221a"></script><script src="night.js?v=20261221a"></script><script src="guide.js?v=20261221a"></script><script src="backend.js?v=20261217d"></script><script src="net.js?v=20261217d"></script>
 <script>
 let M=null,seen_run=0,surfed='',lit=new Set(),seen='',skipped='',sum='';
 document.body.classList.toggle('still',matchMedia('(prefers-reduced-motion:reduce)').matches);
@@ -39,13 +39,14 @@ function draw(m){M=m;const S=m.state;if(!S)return;const here=[...new Set([...(m.
   if(!fresh&&S.skip&&skipped!==key+','+S.at){skipped=key+','+S.at;if(TL)TL.progress(1);return}
   const done=m.done||[],tot=JSON.stringify(S.base)+JSON.stringify(S.result?.sheet||'')+JSON.stringify(S.teams||''),fixed=sum!==tot&&['reveal','rank'].includes(s);sum=tot; // 점수를 직접 고치거나 관리 화면에서 답을 가리거나 조별 예상 화면에서 답을 고치면 연출 없이 다시 그린다
   if(!fresh&&!fixed&&s!=='answer')return;seen=key;
-  const late=Net.now()-S.at>4000; // 도중에 새로 열린 무대는 지난 연출을 다시 틀지 않는다
-  // 다만 정답이 드러나는 시각(showAt, 휴대폰에 결과가 뜨는 때) 전이라면 열기 전 모습으로 기다렸다가 그때 최종 모습으로 바꾼다. 휴대폰보다 먼저 답과 점수가 보이지 않게 한다
+  // 도중에 새로 열린 무대(late0)는 지난 연출을 다시 틀지 않는다. 다만 정답 공개 연출이 아직 끝나지 않았으면(resume) 연출을 연 시각에서 지난 만큼 감아 이어 간다(앞 장면을 잠깐 보였다가 넘어가지 않게)
+  const late0=Net.now()-S.at>4000,resume=late0&&fresh&&s==='reveal'&&!!S.open&&!S.skip&&moving()&&Net.now()<(S.endAt||0),late=late0&&!resume;
+  // 이어 갈 수 없을 때(움직임 줄이기 등) 정답이 드러나는 시각(showAt, 휴대폰에 결과가 뜨는 때) 전이라면 열기 전 모습으로 기다렸다가 그때 최종 모습으로 바꾼다. 휴대폰보다 먼저 답과 점수가 보이지 않게 한다
   const wait=late&&s==='reveal'&&S.open&&!S.skip&&S.showAt>Net.now();if(wait)setTimeout(()=>{if(seen===key){seen='';draw(M)}},S.showAt-Net.now()+60);
   // 점수 2배 문제(mult): 문제 소개부터 정답 공개까지 유형 칩 옆(머리글이 없는 화면에서는 첫 줄 끝)에 분홍 칩을 붙인다
   const x2=q.mult>1?`<em class="x2">점수 ${q.mult}배</em>`:'';
   const logo=`<img src="${LOGO}" alt="VROONG">`,kick=q.head||`부스터즈 ${q.asked}명에게 물었습니다`,hd=(k=kick,pl)=>`<div class="hd ${pl?'big':''}"><span>${k}</span><span>${S.qi+1} / ${S.n}${pl?'':` <em>${q.kind}</em>${x2}`}${logo}</span></div>`,ask=`<b class="q">${title(q)}</b>`;
-  if(s!=='answer')lit=new Set();if(fresh){BG.mode(s==='rank'&&q.rank==='final'?'final':s,{id:q.id,qi:S.qi,duel:q.type==='duel',clean:s==='lobby'&&seen_run!==S.run,left:left(),total:S.total||0});seen_run=S.run;if(step&&!late){wipe();BG.kick(.9)}}
+  if(s!=='answer')lit=new Set();if(fresh){BG.mode(s==='rank'&&q.rank==='final'?'final':s,{id:q.id,qi:S.qi,duel:q.type==='duel',clean:s==='lobby'&&seen_run!==S.run,left:left(),total:S.total||0});seen_run=S.run;if(step&&!late0){wipe();BG.kick(.9)}}
   const nth=S.qi?S.qi+1+'번째':'첫 번째';
   if(s==='lobby')b=`<div class="lob"><div class="call">${logo}Voosters Year End Day!</div>${tiles(['부스터즈에게 물었습니다'],128)}<p>우리 조 QR을 찍고 구호를 적으면 요정이 외칩니다</p><div class="roll">${[...Array(N).keys()].map(t=>chip(t+1,here.includes(t+1)?'':'off')).join('')}<span><span><b><span id="here">${here.length}</span> / ${N}조</b> 입장</span><small id="yet">${yet(here)}</small></span></div></div>`;
   if(s==='guide')b=window.Guide?Guide.html(S.open):`<div class="box"><div class="hd"><span>시작하기 전에</span><span>${logo}</span></div><b class="q">이렇게 진행합니다</b><div class="how">${[['이야기','질문이 나오면 조원들과 이야기를 나눕니다. 정답보다 이유가 더 재미있습니다.'],['60초','입력자가 휴대폰으로 답을 냅니다. 시간 안에는 고칠 수 있고, 60초가 지나면 바로 마감됩니다.'],['순위','부스터즈가 많이 고른 답일수록 점수가 높습니다. 1등 답은 30점입니다.'],['함정','가끔 1등이 아니라 3등을 맞히는 문제가 나옵니다. 질문을 끝까지 봐 주세요.']].map(([a,b],i)=>`<div class="o${[3,0,1,2][i]}"><i>${i+1}</i><b>${a}</b><p>${b}</p></div>`).join('')}</div></div>`;
@@ -67,7 +68,7 @@ function draw(m){M=m;const S=m.state;if(!S)return;const here=[...new Set([...(m.
   const rows=()=>{const R=S.res,T=R.map((r,t)=>S.base[t]+r),now=rk(T),was=[];rk(S.base).forEach(r=>was[r.t]=r);const mx=Math.max(1,...T),one=S.base.every(v=>!v);
     return `<div class="rk15 ${one?'one':''}">${now.map(({t,s:v,r})=>{const x=Math.max(0,v),g=Math.min(R[t],x),d=S.qi?was[t].r-r:0;return `<div class="rr ${tk(t+1)} ${R[t]?'':'zero'} ${x-g>0?'':'nob'} ${r===1?'first':''}" data-n="${t+1}" data-o="${was[t].i}" data-w="${was[t].r}" data-g="${R[t]}" data-v="${v}"><span class="rn">${r}<small>등</small></span><span class="dl">${d>0?`▲${d}`:''}</span>${chip(t+1)}<div class="st"><div class="was" style="width:${((x-g)/mx*100).toFixed(1)}%"></div><div class="up" style="width:${(g/mx*100).toFixed(1)}%"></div></div><span class="g num ${S.bonus?.includes(t+1)?'bn':''}">+${R[t]}</span><span class="tt num"><b>${v}</b><small>점</small></span></div>`}).join('')}</div>`},
     side=()=>o&&S.res&&!q.blind?`<div class="rt">${extra()?`<div class="strip">${extra()}</div>`:''}${rows()}</div>`:'',
-    extra=()=>S.bonus?.length?'<span class="sp bnl">분홍 점수는 5:5 세 문제를 모두 맞힌 보너스 포함</span>':S.result?.fast?.length?`<span class="sp bnl">${S.result.fast.length>3?'많이·빨리 맞힌 순서 보너스':'다섯 칸을 모두 맞힌 순서'} ${S.result.fast.slice(0,3).map(([t,p])=>`${t}조 +${p}`).join(' · ')}${S.result.fast.length>3?' …':''}</span>`:'';
+    extra=()=>S.bonus?.length?'<span class="sp bnl">분홍 점수는 5:5 세 문제를 모두 맞힌 보너스 포함</span>':S.result?.fast?.length?`<span class="sp bnl">${S.result.fast.length>3?`많이·빨리 맞힌 순서로 보너스 +${S.result.fast[0][1]}점부터`:'다섯 칸을 모두 맞힌 순서 '+S.result.fast.map(([t,p])=>`${t}조 +${p}`).join(' · ')}</span>`:'';
   // 왕관 요정은 중간·최종 순위 화면에만 선다. 조별 점수 줄 위에서는 잘리므로 세우지 않는다
   if(o&&s==='reveal')cue.end=()=>{BG.crown([]);if(S.res?.every(v=>!v)&&!late&&!q.blind)BG.fall()};
   if(s==='reveal'&&q.type==='duel'){const R=S.result;
@@ -101,15 +102,15 @@ function draw(m){M=m;const S=m.state;if(!S)return;const here=[...new Set([...(m.
     b=`<div class="box">${head}<b class="q">중간 순위</b>${pod}${rest(L)}</div>`;fx='rank';
     /* 최종 순위는 운영자가 세 번 누른다(S.open 1·2·3): ① 11등 이하 ② 4~10등 ③ 3등 이내. 화면은 '부릉 그랑프리' 판 하나(fx.js의 gpHTML)이고, 기본 모습은 언제나 그 묶음이 다 열린 상태다.
        왕관 요정은 ③이 열린 뒤에만 1등 이름표 위에 선다 */
-    if(last){const V=gpHTML(S);b=V.b;under=V.under;fx=V.fx;cue.end=()=>BG.crown(V.crown);
+    if(last){const V=gpHTML(S);b=V.b;under=V.under;fx=V.fx;cue.end=()=>BG.crown(V.crown.map((c,i,a)=>i&&i===a.length-1&&c.x+50+[...(M.words?.[c.tm]||'')].length*36+70>1824?{...c,mute:1}:c)); // 마지막(오른쪽 끝) 우승 요정의 구호 말풍선이 화면 안전선을 넘을 것 같으면 그 말풍선만 뺀다
       // 세 묶음 뒤의 마무리(open 4): 버킷리스트 원문이 세 단으로 계속 흐른다. 운영자가 끝낼 때까지 이 화면이다
       if(S.open>3&&S.result?.wall){b=`<div class="box wallq">${head}${wallHTML(S,q)}</div>`;fx='wall';under='';cue.end=()=>BG.crown([])}}
     else cue.end=()=>{const e=stg('.pd.r1')[0],p=e&&at(e),t=e?.dataset.n.split(',')||[];BG.crown(t.length>4?[]:t.map((n,i)=>({x:p.x+(i-(t.length-1)/2)*124,y:p.y-p.h/2+2,k:.92,tm:+n})))}}
   $('under').innerHTML=under;
-  $('stage').innerHTML=`<div class="sheet ${step&&!late?'fresh':''}">${b}<div class="spot"></div><div class="flash"></div></div>`;fitRows();fitStrip();fitSheet();fitWall();tick();
+  $('stage').innerHTML=`<div class="sheet ${step&&!late0?'fresh':''}">${b}<div class="spot"></div><div class="flash"></div></div>`;fitRows();fitStrip();fitSheet();fitWall();tick();
   // 최종 순위에는 '4초 지나면 연출 생략'을 적용하지 않는다. 새로 열린 무대는 묶음을 연 시각(S.at)에서 지난 만큼 연출을 감아 이어 가고, 연출 길이가 지났으면 끝난 모습을 그린다
   const fin=s==='rank'&&q.rank==='final',el=(Net.now()-S.at)/1000,play=fin?fresh&&!S.skip&&el<(S.open>3?WALLB.intro:finLen(Math.min(3,Math.max(1,S.open||1)),S.res.map((r,t)=>S.base[t]+r))):fresh&&!late&&!S.skip;
-  choreo(play?fx:'',q,cue);if(fin&&play&&el>.5&&TL)TL.time(el);
+  choreo(play?fx:'',q,cue);if((fin||resume)&&play&&el>.5&&TL)TL.time(el);
   if(s==='answer')after()}
 new ResizeObserver(([e])=>$('stage').style.transform=$('under').style.transform=$('night').style.transform=`scale(${e.contentRect.width/1920})`).observe($('screen'));
 document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()});

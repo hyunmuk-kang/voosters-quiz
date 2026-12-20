@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="referrer" content="no-referrer"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>부스터즈에게 물었습니다</title>
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css?v=20261220n">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-dynamic-subset.min.css"><link rel="stylesheet" href="app.css?v=20261221a">
 <style>.phone{max-width:none;height:100dvh;border:0;border-radius:0}.pb,.ph{width:100%;max-width:480px;margin:0 auto}@media(min-width:600px){.phone{max-width:420px;height:min(100dvh,820px);margin:0 auto}body{display:grid;place-items:center}}
 .ph{font-size:16px}.pb{padding-bottom:calc(24px + env(safe-area-inset-bottom))}.pb .btn{touch-action:manipulation}.pb input.code{text-align:center;font-size:34px;letter-spacing:.12em;padding-left:.12em}
 /* 경고와 오류는 빨간 띠로 띄운다. 비어 있으면 자리를 차지하지 않고, 답 고르는 화면(hold)에서만 자리를 잡아 두어 보기가 밀리지 않게 한다 */
@@ -29,10 +29,10 @@
 .cnt{margin-top:8px;font-size:16px!important;display:flex;justify-content:space-between}.cnt b{color:var(--c2)}#cnt{font-variant-numeric:tabular-nums}
 </style></head>
 <body><main class="phone"><canvas class="pbg" id="pbg" aria-hidden="true"></canvas><div class="cutbar" role="status">다시 연결하는 중입니다</div><div class="ph" id="ph"></div><div class="pb" id="pb"></div></main>
-<script src="bg.js?v=20261220n"></script><script src="fx.js?v=20261220n"></script><script src="backend.js?v=20261220n"></script><script src="net.js?v=20261220n"></script>
+<script src="bg.js?v=20261221a"></script><script src="fx.js?v=20261221a"></script><script src="backend.js?v=20261221a"></script><script src="net.js?v=20261221a"></script>
 <script>
 document.body.classList.toggle('still',matchMedia('(prefers-reduced-motion:reduce)').matches);PBG.start($('pbg'));
-let M=null,code='',pick=null,msg='',busy=false,again=false,mark='',was='',draft=[];
+let M=null,code='',pick=null,msg='',busy=false,again=false,mark='',was='',draft=[],shownAt='';
 try{code=localStorage.quizCode||''}catch{}
 // 조별 QR은 주소 뒤에 코드를 달고 온다. 읽고 나면 주소에서 지운다
 if(location.hash.length>1){code=location.hash.slice(1);history.replaceState(null,'',location.pathname)}
@@ -68,12 +68,12 @@ function html(){if(!M)return code&&!msg?'<h2>들어가는 중입니다</h2>':`<d
   if(s==='score'){const p=S.res[M.team-1];return`<div class="res ${p?'got':''}">이번 라운드에서 얻은 점수<b class="num">+${p}</b>합계 ${S.base[M.team-1]+p}점</div><div class="fill"></div>`}
   if(s==='rank'){if(hush(S))return'<h2>무대 스크린을 봐 주세요</h2><p style="margin-top:8px">곧 여기에도 우리 조 순위가 나옵니다</p>';const T=S.res.map((r,t)=>S.base[t]+r),v=T[M.team-1],r=1+T.filter(x=>x>v).length;return`<div class="res ${r===1?'got':'calm'}" style="margin-top:12px">우리 조 순위<b>${r}등</b>${v}점</div><div class="fill"></div>`}
   // 점수 가림 문제: 맞혔는지만 알리고 점수·합계·보너스는 적지 않는다
-  if(shown(S)&&q.blind){const R=S.result,hit=R.board?R.board.filter(b=>b.hit).map(b=>b.i):R.hit.map((h,i)=>h?i:-1),ok=has&&hit.includes(mine);
-    return`<div class="res ${!has?'':ok?'got':'calm'}" style="padding:22px 12px">${!has?'답을 제출하지 않았습니다':ok?'정답입니다!':'아쉽습니다'}</div><p style="margin-top:16px;text-align:center">점수는 누적되었습니다.<br>최종 발표는 무대 스크린을 봐 주세요.</p>${say(q,has?mine:null)}`}
+  if(shown(S)&&q.blind){const R=S.result,hit=R.board?R.board.filter(b=>b.hit).map(b=>b.i):R.hit.map((h,i)=>h?i:-1),ok=has&&hit.includes(mine),got=has&&S.res[M.team-1]>0; // 1등 답은 '정답', 점수를 받은 답은 '순위 안의 답', 0점만 '아쉽습니다'(점수 숫자는 적지 않는다)
+    return`<div class="res ${!has?'':ok||got?'got':'calm'}" style="padding:22px 12px">${!has?'답을 제출하지 않았습니다':ok?'정답입니다!':got?'순위 안의 답입니다!':'아쉽습니다'}</div><p style="margin-top:16px;text-align:center">점수는 누적되었습니다.<br>최종 발표는 무대 스크린을 봐 주세요.</p>${say(q,has?mine:null)}`}
   if(shown(S)&&FREE(q)){const p=S.res[M.team-1],R=S.result,T=M.team,fa=R.fast?.find(([t])=>t===T);
     const kv=q.type==='num'?`<div>정답<b>${R.answer}${esc(q.unit||'')}</b></div><div>우리 조<b>${has?esc(txt(q,mine)):'—'}</b></div>`:R.board.map((b,k)=>`<div>${esc(q.fields[k].label)}<b>${esc(b.img?b.nm:(has?mine[k]||'—':'—'))} ${b.who.includes(T)?'○':'✕'}</b></div>`).join('');
     const c=q.type==='name'?R.board.filter(b=>b.who.includes(T)).length:0;
-    return`<div class="res ${p?'got':''}">${!has?'답을 내지 않았습니다':q.type==='num'?`${p}점 구간입니다`:`${c}개를 맞혔습니다${c===q.fields.length?'!':''}`}<b class="num">+${p}</b>합계 ${S.base[T-1]+p}점${fa?`<br>빠른 순 보너스 +${fa[1]} 포함`:''}</div><div class="kv">${kv}</div>${say(q,has?mine:null)}`}
+    return`<div class="res ${p?'got':''}">${!has?'답을 내지 않았습니다':q.type==='num'?`${p}점 구간입니다`:`${c}개를 맞혔습니다${c===q.fields.length?'!':''}`}<b class="num">+${p}</b>합계 ${S.base[T-1]+p}점${fa?`<br>빠른 순 보너스 +${fa[1]} 포함`:''}</div><div class="kv">${kv}</div>${q.fields?.length>3?'':say(q,has?mine:null)}`}
   if(shown(S)){const p=S.res[M.team-1],R=S.result,hit=R.board?R.board.filter(b=>b.hit).map(b=>[b.i,b.pct]):R.pct.map((v,i)=>[i,v]).filter(([i])=>R.hit[i]),my=R.board?.find(b=>b.i===mine),ok=hit.some(([i])=>i===mine),rank=q.type==='rank';
     return`<div class="res ${p?'got':''}">${!has?'답을 내지 않았습니다':rank&&my?`${my.r}등 답입니다${ok?'!':''}`:ok?'정답입니다!':'아쉽습니다'}<b class="num">+${p}</b>합계 ${S.base[M.team-1]+p}점${S.bonus?.includes(M.team)?'<br>보너스 포함':''}</div><div class="kv"><div>${rank?'1등 답':q.target?q.target+'등 답':'정답'}<b>${hit.map(([i,v])=>`${esc(q.opts[i])} (${v}%)`).join(', ')}</b></div></div>${say(q,has?mine:null)}`}
   if(s==='reveal')return'<h2>무대 스크린을 봐 주세요</h2>'+say(q,has?mine:null);
@@ -84,14 +84,15 @@ function draw(){const S=M?.state,k=S?[S.run,S.qi,S.step].join():'';if(k!==mark){
   const b=html();
   $('ph').innerHTML=`<span>${M?M.team+'조 입력자':'부스터즈에게 물었습니다'}</span><span>${S&&!veil(S)?S.base[M.team-1]+(shown(S)?S.res[M.team-1]:0)+'점':''}</span>`;
   const st=S?.step,R=shown(S)&&st!=='rank'&&!veil(S)?S.res[M.team-1]:null,top=st==='rank'&&!hush(S)&&S.res.filter((r,t)=>S.base[t]+r>S.base[M.team-1]+S.res[M.team-1]).length<3;PBG.set({team:M?.team||0,big:!!M&&st!=='answer',mood:R==null?top?'happy':'idle':R>0?'happy':'sad'});
-  const typing=document.activeElement?.dataset?.f!=null&&k===mark&&$('pb').contains(document.activeElement);
-  if(b!==was&&!typing){was=b;const w=$('word')?.value;$('pb').innerHTML=b;if(w&&$('word')){$('word').value=w;cnt()}} // 같은 내용이면 다시 그리지 않아 누르던 버튼이 사라지지 않는다
+  // 입력칸에 커서가 있는 동안에는 같은 단계 안에서만 다시 그리지 않는다. 단계나 문제가 바뀌었거나(shownAt) 시간이 끝나면 커서가 있어도 새 화면으로 바꾼다
+  const typing=document.activeElement?.dataset?.f!=null&&k===shownAt&&!(S?.step==='answer'&&left()<=0)&&$('pb').contains(document.activeElement);
+  if(!typing)shownAt=k;if(b!==was&&!typing){was=b;const w=$('word')?.value;$('pb').innerHTML=b;if(w&&$('word')){$('word').value=w;cnt()}} // 같은 내용이면 다시 그리지 않아 누르던 버튼이 사라지지 않는다
   const v=Math.ceil(left());document.querySelectorAll('[data-t]').forEach(e=>e.textContent=v)}
 async function join(c){const r=await Net.post('/join',{code:c});if(r.error){if(r.status===403)keepCode('');else if(code)return setTimeout(()=>join(c),2000);msg=r.error;return draw()}
   keepCode(c);msg='';Net.connect('play',c,m=>{M=m;draw()})}
 // 보낸 값(v)을 따로 잡아 둔다. 보내는 동안에는 보기를 잠그고, 그 사이 마감되어도 결과(낸 답이나 오류)는 마감 화면에 남는다
 // 이름 문제는 칸마다 앞뒤 빈칸을 지우고 12자까지, 숫자 문제는 범위 안의 숫자(소수 둘째 자리까지)
-const norm=q=>q.type==='num'?(k=>Math.round(Math.round(+String(draft[0]).replace(',','.')*k*10)/10)/k)(10**(q.dp??2)):q.fields.map((_,k)=>[...String(draft[k]??'').trim()].slice(0,12).join(''));
+const norm=q=>q.type==='num'?(k=>Math.round(+String(draft[0]).replace(',','.')*k+1e-6)/k)(10**(q.dp??2)):q.fields.map((_,k)=>[...String(draft[k]??'').trim()].slice(0,12).join(''));
 async function send(){const q=M?.state?.q;if(busy||left()<=0)return;if(FREE(q)){const v=norm(q);if(q.type==='num'&&!(v>=(q.min??0)&&v<=(q.max??10))){msg=`${q.min??0}부터 ${q.max??10} 사이의 숫자로 적어 주세요`;was='';return draw()}return go(v)}if(pick==null)return;go(pick)}
 async function go(v){const m=mark;busy=true;msg='';draw();const r=await Net.post('/submit',{code,qi:M.state.qi,v});if(m!==mark)return;busy=false;if(r.error)msg=r.error+(r.status||left()<=0?'':'. 다시 눌러 주세요');else{again=false;if(!FREE(M.state.q))pick=v;M.mine={v}}draw()}
 async function word(){const w=[...$('word').value.trim()].slice(0,12).join('');if(busy)return;if(!w){msg='구호를 먼저 적어 주세요';draw();return $('word')?.focus()}busy=true;msg='';draw();const r=await Net.post('/cheer',{code,word:w});busy=false;if(r.error)msg=r.error;else{again=false;M.word=w}draw()}

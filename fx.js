@@ -291,6 +291,8 @@ const finBeat=(op,n)=>{const at=[];if(!n)return op<2?{at,repack:0,end:FINB.none}
   for(let k=0;k<n-1;k++)at.push(FINB.in2+k*FINB.gap2);const spot=FINB.in2+(n-1)*FINB.gap2,T=spot+FINB.tease;at.push(T);return{at,spot,repack:T+2,end:T+3.3}};
 // ③(solo: 3등 묶음이 따로 있어 먼저 여는지): h3은 그 조가 뛰어오르는 시각, P는 사회자 멈춤이 끝나고 이름표가 제자리로 뛰어드는 시각, H는 동시에 열리는 시각
 const fin3Beat=solo=>{const h3=2.45,P=(solo?4.3:3)+FINB.talk,H=P+3.25;return{h3,P,H,end:H+3.5}}; // end: 1등 칸의 빛 깜박임과 색종이까지 끝나는 시각
+// 중간 순위 연출 길이(초): 아래 순위 이름표가 훑고 올라온 뒤 시상대 카드가 차례로 돌다 열린다(choreo의 'rank'와 같은 셈). admin.html이 그동안 다음으로 넘어가지 않게 endAt으로 쓴다
+const midLen=T=>{const R=finRank(T).R,ks=[...new Set(R.map(r=>r.r))].slice(0,3),rest=R.filter(r=>!ks.includes(r.r)).length;return .25+rest*.1+.45+(ks.length-1)*1.85+3.05+.5};
 const finLen=(op,T)=>{const g=finRank(T).g;return op>2?fin3Beat(g[3].length>1&&g[3].at(-1)[0].r>2).end:finBeat(op,g[op].length).end};
 /* 부릉 그랑프리 화면. 자리는 모두 무대 좌표(1920×1080)로 잡는다.
    gpModel: 레인(4등 이하, 위 순위부터)과 시상대 칸(3등 이내의 순위 묶음, 가운데·왼쪽·오른쪽 순)의 자리. 레인 수와 시상대 인원은 동점에 따라 달라진다.
@@ -327,7 +329,7 @@ function gpHTML(S){const M=gpModel(S.res.map((r,t)=>S.base[t]+r)),{g,pods}=M,op=
     if(!g[op].length)L.push(`<span class="stk none" style="left:${GP.X+GP.W/2}px;top:587px">공동 순위로 다음 발표에 함께 공개됩니다</span>`)}
   if(op>1)L.push(`<span class="stk r t3 ${gh(op>2)}" style="left:${GP.CX}px;top:272px">TOP ${tp.length}</span>${tp.length>10?'':`<p class="wsub ${gh(op>2)}" style="top:${Math.round(Math.max(...W1.map(w=>w.y+w.d/2))+39)}px">이 중에 1등이 있습니다</p>`}`);
   if(op>2){pods.forEach(p=>p.teams.forEach(c=>L.push(chipH(c,'gpc'+(p.i||!one?'':' first'),`data-i="${p.i}"${M.solo&&p.i===2?' data-solo="1"':''}`))));
-    L.push(`<span class="stk r v1 gh" style="left:${vx}px;top:270px;font-size:54px">1등은?</span><i class="vs gh" style="left:${vx}px;top:372px;clip-path:${gpStar(12,50,38)}">VS</i><span class="stk r win" style="left:${pods[0].x+(big3?-1:1)*(pods[0].w/2+37)}px;top:${Math.round(Math.min(...p1.map(c=>c.y-c.d/2))+(pods[0].wide?-36:2))}px;rotate:${big3?-8:8}deg">${one?'우승!':'공동 우승!'}</span>`)}
+    L.push(`<span class="stk r v1 gh" style="left:${vx}px;top:270px;font-size:54px">1등은?</span><i class="vs gh" style="left:${vx}px;top:372px;clip-path:${gpStar(12,50,38)}">VS</i><span class="stk r win" style="left:${pods[0].wide?pods[0].x+150:pods[0].x+(big3?-1:1)*(pods[0].w/2+37)}px;top:${pods[0].wide?GP.BOT-pods[0].h+56:Math.round(Math.min(...p1.map(c=>c.y-c.d/2))+2)}px;rotate:${big3?-8:8}deg">${one?'우승!':'공동 우승!'}</span>`)}
   return{b:`<div class="gp f${op}" data-tx="${M.tx}" data-solo="${M.solo?1:0}" data-vx="${vx-GP.CX}">${L.join('')}</div>`,fx:'fin'+op,under:op>2?`<i class="rays ${tk(p1[0].t)}" style="left:${pods[0].x}px;top:${p1[0].y}px"></i><i class="gstar" style="left:${pods[0].x}px;top:${p1[0].y}px;clip-path:${gpStar(16,50,40)}"></i>`:'',
     crown:op>2&&p1.length<5?p1.map(c=>({x:c.x,y:c.y-c.d/2-12,k:c.d>150?.92:.8,tm:c.t})):[]}}
 // 연출 도구: 스티커 찍기, 이름표 뛰어들기, 레인 하나 열기
