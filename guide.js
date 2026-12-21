@@ -23,12 +23,11 @@
     ()=>`<div class="gd-c gd-two">
       <div class="gd-l">
         <span class="gd-k" ${d(0)}>답을 정하는 방법</span>
-        ${head('질문이 나오면<br>조원들과 <mark>먼저 상의!</mark>','정답은 부스터즈 각자가 <b>설문에 답한 결과</b>로 정해집니다. 그래서 서로 이야기해 보는 것이 중요해요.')}
+        ${head('질문이 나오면<br>조원들과 <mark>먼저 상의!</mark>','정답은 부스터즈 각자가 <b>설문에 답한 결과</b>로 이미 정해졌습니다. 그래서 서로 이야기해 보는 것이 중요해요.')}
       </div>
       <div class="gd-r gd-facts">
         <div class="gd-o1" ${d(4)}><em>제출</em><b>조의 입력자가<br>휴대폰으로 냅니다</b></div>
-        <div class="gd-o2" ${d(5)}><em>60초</em><b>시간 안에는<br>고칠 수 있어요</b></div>
-        <div class="gd-o4" ${d(6)}><em>마감</em><b>60초가 지나면<br>바로 마감됩니다</b></div>
+        <div class="gd-o2" ${d(5)}><em>수정</em><b>제한시간 안에는<br>고칠 수 있어요</b></div>
       </div></div>`,
 
     // 3. 점수의 원리
