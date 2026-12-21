@@ -1,0 +1,19 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>무대 효과음 미리 듣기</title>
+<style>body{font-family:system-ui,sans-serif;max-width:760px;margin:28px auto;padding:0 16px;color:#2b2620;background:#fffdf7}h1{font-size:20px}h2{font-size:16px;margin-top:26px}p{color:#6b6257;font-size:14px}
+.r{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #eee3cf}.r button{min-width:84px;padding:8px 12px;border-radius:8px;border:1px solid #d9ccb3;background:#fff;font-size:15px;cursor:pointer}.r b{width:150px}.r small{color:#8a7f70}</style></head>
+<body><h1>무대 효과음 미리 듣기</h1>
+<p>무대에서 쓰는 음량 그대로 재생합니다. 처음 한 번은 아무 곳이나 클릭해야 소리가 납니다. '파일'은 kenney.nl CC0 녹음, '합성'은 브라우저가 만든 소리입니다.</p>
+<div id="L"></div>
+<h2>대안 소리(같은 묶음)</h2><p>바꾸고 싶은 소리가 있으면 파일 이름과 역할을 알려 주세요.</p><div id="A"></div>
+<script src="sound.js?v=20261221e"></script>
+<script>
+const R=[['in','문제 등장',.3],['count','카운트다운 10초(초침 → 마지막 3초 틱 → 마감)',.16],['tick','마지막 3초 틱',.2],['timeup','마감',.35],['hit','정답 공개',.45],['score','점수 상승',.3],['boom','최종 순위 단계 전환',.4],['roll','드럼롤',.35,2.8],['fanfare','우승 팡파르',.5],['closing','클로징',.4],['unlock','소리 켜짐 확인',.3],['pop','폭죽(축포 터질 때)',.24],['clap','짧은 박수(정답 공개)',.36],['clap','박수(순위 1등 공개)',.5,2.4],['cheer','큰 박수(우승)',.65,6],['cheer','잔잔한 박수(클로징)',.38,5]];
+const F=['in','tick','timeup','hit','score','unlock'];
+L.innerHTML=R.map(([k,n,v,d])=>`<div class="r"><b>${n}</b><button data-k="${k}" data-v="${v}" data-d="${d||''}">▶ 듣기</button><small>${F.includes(k)?'파일':'합성'} · 음량 ${v}</small></div>`).join('');
+const ALT=['question_001','confirmation_001','confirmation_004','glass_001','maximize_004','maximize_006','pluck_002'];
+A.innerHTML=ALT.map(f=>`<div class="r"><b>${f}</b><button data-f="${f}">▶ 듣기</button></div>`).join('');
+document.addEventListener('click',async e=>{await Snd.unlock();const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.k==='count'){for(let v=9;v>=0;v--)setTimeout(()=>v>3?Snd.play('clock',.16,v%2):v>0?Snd.play('tick',.22):Snd.play('timeup',.35),(9-v)*1000);return}
+  if(b.dataset.k)Snd.play(b.dataset.k,+b.dataset.v,+b.dataset.d||undefined);
+  else{const a=new Audio(`sfx/alt/${b.dataset.f}.m4a`);a.volume=.4*.6;a.play()}});
+</script></body></html>

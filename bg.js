@@ -99,7 +99,7 @@ const BG=(()=>{let cv,g,W=0,last=0,beat=0,e=.8,te=.8,up=0,raf=0,tick=0,fdt=0,now
     // 움직임을 줄인 화면: 요정은 세 줄로 서 있고, 구호는 줄마다 한 조씩 3.6초에 한 번 바꿔 보여 준다
     if(still()){folk.forEach((m,i)=>{const r=Math.floor(i/5);m.x=150+(i%5)*370+(r%2)*185;m.y=TOP+20+r*110;m.k=1.2+(m.y-690)/355*.5});paint();stillT=stillT||setInterval(()=>{if(still()&&now_==='lobby'){stillN++;paint()}},3600)}}
   function roam(dt){sayT-=dt;says=says.filter(s=>(s.t+=dt)<s.len&&s.m.w);
-    if(sayT<=0&&says.length<3){const m=folk.filter(m=>m.w&&!m.st&&!m.aimed&&m.x>60&&m.x<1860&&!says.some(s=>s.m===m||Math.abs(s.m.x-m.x)<520&&Math.abs(s.m.y-m.y)<300)).sort((a,b)=>(b.due?1:0)-(a.due?1:0)||a.last-b.last)[0];if(m){says.push({m,t:0,len:3.4});m.due=false;m.last=tick+.01;sayT=.8}}antics(dt);
+    if(sayT<=0&&says.length<5){const m=folk.filter(m=>m.w&&!m.st&&!m.aimed&&m.x>60&&m.x<1860&&!says.some(s=>s.m===m||Math.abs(s.m.x-m.x)<440&&Math.abs(s.m.y-m.y)<260)).sort((a,b)=>(b.due?1:0)-(a.due?1:0)||a.last-b.last)[0];if(m){says.push({m,t:0,len:3.4});m.due=false;m.last=tick+.01;sayT=.35}}antics(dt);
     for(const m of folk){m.cool+=dt;m.age+=dt;m.wait-=dt;const talk=says.some(s=>s.m===m),dx=m.tx-m.x,dy=m.ty-m.y,D=Math.hypot(dx,dy);let ax=0,ay=0;
       if(D<26||m.age>12){let far=-1;for(let i=0;i<4;i++){const x=R(130,1790),y=R(TOP+10,1035),q=Math.min(...folk.map(o=>o===m?9999:Math.hypot(o.x-x,(o.y-y)*2)+Math.hypot(o.tx-x,(o.ty-y)*2)));if(q>far){far=q;m.tx=x;m.ty=y}}m.age=0;m.wait=R(.4,2)} // 갈 곳은 네 군데를 짚어 보고 가장 한적한 데로 정한다(한데 뭉치지 않게)
       if(m.st==='charge'){const b=m.foe,ex=b.x-m.x,ey=b.y-m.y,q=Math.hypot(ex,ey)||1;ax=ex/q*290;ay=ey/q*200;if(Math.abs(ex)<60*m.k&&Math.abs(ey)<40)bump(m,b)}

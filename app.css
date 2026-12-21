@@ -461,7 +461,7 @@ body.still .rflag{display:none}
 /* 정답 줄의 뜸(hush) 동안에는 인원을 숨겼다가, 답이 터질 때 함께 보인다 */
 .rw .p[data-c]::after{transition:opacity .3s}.rw:is(.hush,.shut) .p[data-c]::after{opacity:0}
 
-/* ── 점수 가림 문제(q.blind, 14·15번): 점수 구간 없이 정답판 아래에 봉인 도장만 둔다 ── */
+/* ── 점수 가림 문제(q.blind, 15번): 점수 구간 없이 정답판 아래에 봉인 도장만 둔다 ── */
 .box.blind .split .tail{display:flex;justify-content:flex-end;height:66px;margin-top:12px}
 .seal{display:inline-flex;align-items:center;gap:14px;margin-right:10px;padding:8px 28px 10px;border-radius:14px;background:var(--c2);color:var(--dark);font-size:38px;font-weight:var(--bold);letter-spacing:-.02em;white-space:nowrap;transform:rotate(-2deg);box-shadow:0 0 0 4px var(--dark),0 0 0 8px var(--c2)}
 .seal em{font-style:normal;font-size:32px;line-height:1.2;padding:1px 16px 3px;border-radius:99px;background:var(--c1)}
@@ -542,3 +542,7 @@ body.night .lob .call{text-shadow:0 2px 12px rgba(7,15,41,.6)}
 /* 작은 글자 키우기(QA): 중간 순위 아래 카드의 순위 글자, 정답 줄에 조가 몰려 '조'를 뺀 이름표의 숫자 */
 .rest div>i{top:2px;font-size:28px}
 .rw.key .ch.tight .b,.box:not(.pre) .rw.key.th .ch .b,.box.pre .rw.key.tf .ch .b{font-size:calc(var(--d,54px)*.68)}
+/* ── 클로징(최종 순위 뒤 마지막 화면): 입장 화면(.lob)과 같은 틀에 마무리 문구와 우승 조 한 줄 ── */
+.lob.clo p{text-shadow:0 2px 12px rgba(7,15,41,.6)}
+.roll.cwin{margin-top:26px;gap:14px;font-size:52px;font-weight:var(--semi);letter-spacing:-.025em;text-shadow:0 2px 12px rgba(7,15,41,.6)}.roll.cwin>span{display:inline;margin:0 8px;font-size:52px;color:var(--c2)}.roll.cwin .b{text-shadow:none}
+.disp .roll.cwin>span{font-family:var(--disp);font-weight:400}

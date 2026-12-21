@@ -33,7 +33,7 @@ const num=(el,from,to,u='',o={})=>{const v={n:from};return gsap.to(v,{n:to,durat
 function burst(x,y,n=60,o={}){if(!shootFx){const c=$('fx');shootFx=confetti.create(c,{resize:true});burst.leaf=confetti.shapeFromPath({path:'M10 0L13 7L20 7L14.5 12L16.5 19L10 15L3.5 19L5.5 12L0 7L7 7Z'})}
   const k=$('screen').clientWidth/1920,b={origin:{x:x/1920,y:y/1080},startVelocity:78*k,gravity:1.5*k,decay:.925,ticks:190,spread:75,...o};if(o.v)b.startVelocity=o.v*k;delete b.v;
   shootFx({...b,particleCount:Math.round(n*.5),shapes:['circle','square'],colors:[...PAL,CREAM],scalar:2*k});shootFx({...b,particleCount:Math.round(n*.5),shapes:[burst.leaf],colors:[...PAL,CREAM],scalar:2.8*k})}
-const cannons=(n=70)=>{burst(40,1060,n,{angle:62,v:108,spread:58});burst(1880,1060,n,{angle:118,v:108,spread:58})};
+const cannons=(n=70)=>{burst(40,1060,n,{angle:62,v:108,spread:58});burst(1880,1060,n,{angle:118,v:108,spread:58});window.Snd?.play('pop',n>=100?.34:.24)}; // 효과음: 축포가 터지면 폭죽 소리
 const ring=(x,y,c=CREAM,s=1)=>{const e=document.createElement('span');e.className='ring';e.style.cssText=`left:${x}px;top:${y}px;border-color:${c}`;$('stage').firstElementChild.append(e);gsap.fromTo(e,{scale:.2*s,opacity:.9},{scale:2.6*s,opacity:0,duration:.8,ease:'expo.out',onComplete(){e.remove()}})};
 const shake=(p=14)=>{BG.kick(p/12);if(p>=18)BG.party(3);return gsap.fromTo('#stage .sheet',{x:p,y:-p*.6},{x:0,y:0,duration:.6,ease:`elastic.out(1.4,.16)`,clearProps:'transform'})};
 const flash=()=>{const f=stg('.flash')[0];if(f)gsap.fromTo(f,{opacity:.45},{opacity:0,duration:.55,ease:'power2.out'})};
@@ -50,7 +50,7 @@ function keyFx(t,F){
      .to(J,{keyframes:{x:[0,-5,6,-7,8,-9,9,0]},duration:.5,ease:'none'},1.62)
      .addLabel('hit',2.15).to([...no,...sp],{scale:2.4,opacity:0,duration:.28,ease:'power3.in',stagger:.03},'hit-=.2')
      .to(sl,{rotationY:100,transformPerspective:800,opacity:0,duration:.5,ease:'power3.in',stagger:{each:.028,from:'center'}},'hit-=.12').set(cv,{display:'none'},'hit+=.75')
-     .call(()=>{flash();shake(20);cannons(60);ring(o.x,o.y,CREAM,3)},null,'hit+=.18')
+     .call(()=>{flash();shake(20);cannons(60);ring(o.x,o.y,CREAM,3);window.Snd?.play('hit',.45);window.Snd?.play('clap',.36)},null,'hit+=.18')
      .to(box,{scale:1,duration:.7,ease:'expo.out',clearProps:'transform'},'hit+=.18').to(stg('.spot'),{opacity:0,duration:.8,ease:'power2.out'},'hit+=.25')
      .fromTo(r,{scale:1.16},{immediateRender:false,scale:1,duration:.8,ease:'elastic.out(1.1,.45)',clearProps:'transform'},'hit+=.18')
      .from(bar,{scaleX:0,duration:.9,ease:'expo.out'},'hit+=.12')
@@ -78,7 +78,7 @@ function tops(t,F,c){const ord=[...F].reverse(),box=stg('.box')[0],o=at(F[0]),hi
     t.call(()=>BG.kick(.3),null,z).fromTo(r,{scale:1.04},{immediateRender:false,scale:1,duration:.45,ease:'back.out(2.4)'},z).from(r.querySelector('.bar'),{scaleX:0,duration:.85,ease:'power2.out'},z)
      .add(num(p,0,n,'%',{duration:.85,ease:'power2.out'}),z).fromTo(p,{scale:1.5},{immediateRender:false,scale:1,duration:.5,ease:'back.out(2)'},z+.6)});
   t.to(F,{keyframes:{x:[0,-5,6,-7,8,-9,9,0]},duration:.55,ease:'none'},hit-.6)
-   .call(()=>{F.forEach(r=>r.classList.remove('hush'));flash();shake(20);cannons(60);ring(o.x,o.y,CREAM,3)},null,hit)
+   .call(()=>{F.forEach(r=>r.classList.remove('hush'));flash();shake(20);cannons(60);ring(o.x,o.y,CREAM,3);window.Snd?.play('hit',.45);window.Snd?.play('clap',.36)},null,hit)
    .to(box,{scale:1,duration:.7,ease:'expo.out',clearProps:'transform'},hit).to(stg('.spot'),{opacity:0,duration:.7,ease:'power2.out'},hit+.05);
   F.forEach((r,k)=>{const a=split(r.querySelector('.a')),ch=r.querySelectorAll('.ch .b');
     t.fromTo(r,{scale:k?1.08:1.14},{immediateRender:false,scale:1,duration:.8,ease:'elastic.out(1.1,.45)',clearProps:'transform,zIndex'},hit)
@@ -95,6 +95,7 @@ function tally(t,c,cue){const box=stg('.box')[0],C=stg('.rr');if(!C.length){t.ca
    .from(stg('.rt .strip>*'),{y:30,scale:.6,opacity:0,duration:.32,ease:'back.out(2)',stagger:.03},s0)
    .from(C,{x:140,opacity:0,duration:.4,ease:'power3.out',stagger:.02},s0)
    .from(C.map(e=>e.querySelector('.was')),{scaleX:0,transformOrigin:'0 50%',duration:.5,ease:'expo.out',stagger:.012},s0+.15);
+  t.call(()=>window.Snd?.play('score',.3),null,s0+.6); // 효과음: 점수 막대가 오른다
   by.forEach((i,k)=>{const z=s0+.6+k*.045,G=+D[i].g;if(!G){t.from(g[i],{opacity:0,duration:.25},z);return}
     t.from(g[i],{x:120,scale:2,opacity:0,duration:.3,ease:'power3.in'},z).to(up[i],{width:ww[i],duration:.55,ease:'elastic.out(1,.6)'},z+.3).add(num(tt[i],D[i].v-G,+D[i].v,'',{duration:.5}),z+.3)
      .fromTo(C[i].querySelector('.b'),{scale:1},{keyframes:{scale:[1,1.3,1]},duration:.32},z+.3)});
@@ -110,14 +111,14 @@ function tally(t,c,cue){const box=stg('.box')[0],C=stg('.rr');if(!C.length){t.ca
   t.set(C,{clearProps:'transform,zIndex,opacity'},E+.6).call(()=>cue.end?.(),null,E+.6)}
 
 // cue: {hit, end, seq} 결과가 드러나는 순간과 연출이 끝난 뒤에 할 일, 순위판을 여는 순서. 연출 없이 그릴 때는 바로 한다
-function choreo(kind,q,cue={}){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset();if(!moving()||!kind){cue.hit?.();cue.end?.()}if(!moving())return;gsap.config({nullTargetWarn:false});TL=gsap.timeline();const t=TL;t.data=kind;
+function choreo(kind,q,cue={}){window.Snd?.stop();if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset();if(!moving()||!kind){cue.hit?.();cue.end?.()}if(!moving())return;gsap.config({nullTargetWarn:false});TL=gsap.timeline();const t=TL;t.data=kind;
   if(kind==='board'||kind==='duel'||kind==='cards'){const b=stg('.box')[0];still(b,()=>b.classList.add('pre'))} // 전환 없이 바로 펼친 모습으로 둔다. 정답 공개는 순위판을 펼친 모습(pre)에서 시작하고, 점수 구간에서 최종 모습으로 바뀐다
   if(kind==='board'){ // 순위판: 누르면 끝까지 간다. 아래 순위부터 한 줄씩 바로바로 열고, 마지막 묶음에서 뜸을 들인 뒤, 점수 구간으로 넘어간다
     const R=stg('.rw'),G=cue.seq,F=G.at(-1).map(p=>R[p]);let c=BEAT.lead,hit;R.forEach(r=>r.querySelector('.cv')||r.classList.add('shut'));
     t.from(stg('.rw .cv u'),{scaleY:0,duration:.3,ease:'back.out(2)',stagger:.012},0).from(stg('.rw .cv b,.rw .cv em'),{opacity:0,duration:.2},.2);
     G.slice(0,-1).forEach(a=>{[...a].reverse().forEach((p,k)=>flip(t,R[p],c+k*.12));c+=BEAT.row});
     if(q.target){const k=gsap.timeline();keyFx(k,F);t.add(k,c);hit=c+2.33}else hit=tops(t,F,c);
-    // 점수 가림 문제(q.blind, 14·15번): 점수 구간 없이 정답판을 그대로 두고 봉인 도장만 찍는다
+    // 점수 가림 문제(q.blind, 15번): 점수 구간 없이 정답판을 그대로 두고 봉인 도장만 찍는다
     if(q.blind)t.from(stg('.seal'),{scale:3,rotation:-14,opacity:0,duration:.6,ease:'back.out(1.6)'},hit+SEAL).call(()=>{shake(8);BG.kick(.4)},null,hit+SEAL+.3).call(()=>cue.end?.(),null,hit+SEAL+.7);
     else tally(t,hit+BEAT.hold,cue)}
   if(kind==='cards'){ // 이름·숫자 문제: 한 줄씩 CARD초 간격으로 뒤집고, 마지막 줄(정답 구간이나 마지막 이름)에서 터진 뒤 점수 구간
@@ -142,15 +143,18 @@ function choreo(kind,q,cue={}){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset
       C.filter(e=>e.dataset.k==k).forEach(e=>{const w=z+.12+line(e)*SHB.lit;t.call(()=>e.classList.remove('wait'),null,w).fromTo(e,{scale:1.18},{immediateRender:false,scale:1,duration:.35,ease:'back.out(3)'},w)})});
     C.filter(e=>!(e.dataset.k>=0)).forEach(e=>t.call(()=>e.classList.remove('wait'),null,Z.rest+line(e)*.012));
     t.from(stg('.onote'),{opacity:0,y:20,duration:.4},Z.rest);
-    t.call(()=>{flash();shake(16);P.forEach(p=>{const o=at(p);burst(o.x,o.y-(pic?70:10),pic?26:12,{angle:90,spread:80,v:34,ticks:80,gravity:2.4})});cue.hit?.()},null,Z.hit);
-    t.to(tab,{opacity:0,duration:.4},SH.tally-.45).set(tab,{clearProps:'opacity'},SH.tally+.1);
-    tally(t,SH.tally,cue)}
+    t.call(()=>{flash();shake(16);P.forEach(p=>{const o=at(p);burst(o.x,o.y-(pic?70:10),pic?26:12,{angle:90,spread:80,v:34,ticks:80,gravity:2.4})});window.Snd?.play('hit',.45);window.Snd?.play('clap',.36);cue.hit?.()},null,Z.hit);
+    // 멈춤 문제(q.hold, 10번)는 맞음·틀림 표시까지만 하고 선다(운영진이 판정을 고친 뒤 채점을 누르면 sheet3). 나머지는 표가 걷히고 점수 구간으로 간다
+    if(q.hold)t.call(()=>cue.end?.(),null,Z.hit+.5);
+    else{t.to(tab,{opacity:0,duration:.4},SH.tally-.45).set(tab,{clearProps:'opacity'},SH.tally+.1);tally(t,SH.tally,cue)}}
+  if(kind==='sheet3'){const box=stg('.box.sco')[0],tab=stg('.ntab')[0]; // 멈춤 문제의 채점: 판정이 끝난 표가 걷히고 바로 점수 구간
+    still(box,()=>box.classList.add('pre'));t.to(tab,{opacity:0,duration:.4},SHB.score-.45).set(tab,{clearProps:'opacity'},SHB.score+.1);tally(t,SHB.score,cue)}
   if(kind==='pie'){ // MBTI 전체 분포: 가운데 제목이 먼저 뜨고, 조각이 많은 순으로 12시부터 시계 방향으로 차오르며 이름표가 따라 붙는다(한 바퀴 PIEB.sweep초). 다 차면 1위가 크게 뜬다
     const Sl=stg('.pie circle.sl'),Ln=stg('.pie polyline'),Lb=stg('.pie .pl'),pc=stg('.pie .pc')[0];
     if(pc){const P=[...pc.children];t.from(P[0],{y:-24,opacity:0,duration:.4,ease:'back.out(2)'},0).call(()=>BG.kick(.3),null,PIEB.lead);let z=PIEB.lead;
       Sl.forEach((e,k)=>{const du=PIEB.sweep*+e.dataset.d/360;t.fromTo(e,{attr:{'stroke-dasharray':'0 360'}},{attr:{'stroke-dasharray':e.getAttribute('stroke-dasharray')},duration:du,ease:'none'},z)
         .from(Ln[k],{opacity:0,duration:.25},z+du*.5).from(Lb[k],{x:Lb[k].classList.contains('r')?-24:24,opacity:0,duration:.3,ease:'back.out(2)'},z+du*.5);z+=du});
-      t.from(P.slice(1),{scale:.4,opacity:0,duration:.5,ease:'back.out(2.4)',stagger:.08},z+.1).call(()=>{const o=at(pc);ring(o.x,o.y,PAL[2],2.4);shake(12);burst(o.x,o.y-40,40,{v:40,spread:120})},null,z+.3)}
+      t.from(P.slice(1),{scale:.4,opacity:0,duration:.5,ease:'back.out(2.4)',stagger:.08},z+.1).call(()=>{const o=at(pc);ring(o.x,o.y,PAL[2],2.4);shake(12);burst(o.x,o.y-40,40,{v:40,spread:120});window.Snd?.play('hit',.3)},null,z+.3)}
     t.call(()=>cue.end?.(),null,pieLen())}
   if(kind==='wall') // 버킷리스트 모아 보기: 제목이 뜨고 세 단이 차례로 올라온다. 단 안의 흐름은 CSS 애니메이션이라 연출과 상관없이 운영자가 누를 때까지 계속 흐른다
     t.from(stg('.wtitle>*'),{y:-30,opacity:0,duration:.45,ease:'back.out(2)',stagger:.12},0).from(stg('.wcol'),{y:90,opacity:0,duration:.6,ease:'power3.out',stagger:.15},.25).call(()=>BG.kick(.4),null,.3).call(()=>cue.end?.(),null,WALLB.intro);
@@ -176,7 +180,7 @@ function choreo(kind,q,cue={}){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset
     [[56.4,.5],[43,.6],[55,.55],[44.5,.5],[53.5,.45],[47,.42],[51.8,.4],[48.6,.38],[50,.55]].forEach(([x,d])=>t.to(v,{x,duration:d,ease:'sine.inOut',onUpdate:put}));
     const T=t.duration();t.to(box,{scale:1.02,transformOrigin:'50% 50%',duration:T,ease:'power1.in'},0).to(P,{scale:1.06,duration:.28,repeat:Math.floor(T/.28)-1|1,yoyo:true,ease:'sine.inOut'},0)
      .addLabel('hit',T+.12).to(v,{x:fin,duration:.55,ease:'power3.out',onUpdate:put,onComplete(){s.forEach((e,i)=>{e.style.width='';P[i].textContent=N[i]+'%'})}},'hit')
-     .call(()=>{tug.classList.remove('pend');flash();shake(22);const z=at(W);burst(z.x,z.y+60,110,{v:88,spread:130});ring(z.x,z.y,CREAM,4);cue.hit?.()},null,'hit+=.05')
+     .call(()=>{tug.classList.remove('pend');flash();shake(22);const z=at(W);burst(z.x,z.y+60,110,{v:88,spread:130});ring(z.x,z.y,CREAM,4);window.Snd?.play('hit',.45);window.Snd?.play('clap',.36);cue.hit?.()},null,'hit+=.05')
      .to(box,{scale:1,duration:.7,ease:'expo.out',clearProps:'transform'},'hit+=.05')
      .to(W,{...look[w],duration:.22,ease:'none'},'hit').to(L,{...look[1-w],duration:.6},'hit').set(s,{clearProps:'backgroundColor,color'},'hit+=.7')
      .fromTo(P[w],{scale:1.2},{immediateRender:false,scale:1,duration:.9,ease:'elastic.out(1,.4)'},'hit').to(P[1-w],{scale:1,duration:.3},'hit')
@@ -197,14 +201,14 @@ function choreo(kind,q,cue={}){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset
     P.filter(e=>!duo.includes(e)).forEach(e=>{const big=e===one,roll=(big?fin?3.2:2.1:fin?1.5:.95),b=at(e),v={k:0},o=cover(e,cand);let was=-1;
       spotTo(t,{x:b.x,y:b.y-(big?60:0),rx:big?620:470,ry:big?600:520},{duration:.45},c).from(e,{yPercent:104,duration:.5,ease:'back.out(1.3)'},c)
        .to(v,{k:big?22:11,duration:roll,ease:big?'power2.out':'power1.out',onUpdate(){const k=Math.floor(v.k);if(k!==was){was=k;o.show(k);gsap.fromTo(o.ch,{yPercent:-40,opacity:.4},{yPercent:0,opacity:1,duration:.09})}}},c+.35);
-      if(big)t.to(sp,{keyframes:{'--rx':['620px','540px','620px','500px','620px','460px']},duration:roll,ease:'sine.inOut'},c+.35).to(e,{keyframes:{x:[0,-5,6,-7,8,-9,9,0]},duration:.5,ease:'none'},c+roll-.2);
-      const h=c+.35+roll;open(o,h,big);t.call(()=>{if(!big){shake(8);ring(b.x,b.y,CREAM,2);return}flash();shake(fin?26:18);cannons(fin?130:80);ring(b.x,b.y-40,PAL[2],5)},null,h+.1);
+      if(big)t.call(()=>window.Snd?.play('roll',.35,roll),null,c+.35).to(sp,{keyframes:{'--rx':['620px','540px','620px','500px','620px','460px']},duration:roll,ease:'sine.inOut'},c+.35).to(e,{keyframes:{x:[0,-5,6,-7,8,-9,9,0]},duration:.5,ease:'none'},c+roll-.2);
+      const h=c+.35+roll;open(o,h,big);t.call(()=>{if(!big){shake(8);ring(b.x,b.y,CREAM,2);return}flash();shake(fin?26:18);cannons(fin?130:80);ring(b.x,b.y-40,PAL[2],5);window.Snd?.play('hit',.45);window.Snd?.play('clap',.5,2.4)},null,h+.1);
       c=h+(big?.6:fin?.9:.55)});
     if(duo.length){const pool=duo.flatMap(e=>e.dataset.n.split(',')),O=duo.map(e=>cover(e,pool)),B=duo.map(at),roll=3.2,v={k:0},rx=Math.round((Math.abs(B[1].x-B[0].x)/2+Math.max(B[0].w,B[1].w)/2+40)/.52),y=Math.min(...B.map(b=>b.y));let was=-1;
       spotTo(t,{x:(B[0].x+B[1].x)/2,y:y-40,rx,ry:640},{duration:.45},c).from(duo,{yPercent:104,duration:.5,ease:'back.out(1.3)',stagger:.08},c)
        .to(v,{k:22,duration:roll,ease:'power2.out',onUpdate(){const k=Math.floor(v.k);if(k!==was){was=k;O.forEach((o,i)=>o.show(k+i));gsap.fromTo(O.map(o=>o.ch),{yPercent:-40,opacity:.4},{yPercent:0,opacity:1,duration:.09})}}},c+.35) // 두 카드가 서로 다른 조 번호를 번갈아 보인다
        .to(sp,{keyframes:{'--rx':[1,.9,1,.86,1,.82].map(k=>Math.round(rx*k)+'px')},duration:roll,ease:'sine.inOut'},c+.35).to(duo,{keyframes:{x:[0,-5,6,-7,8,-9,9,0]},duration:.5,ease:'none'},c+roll-.2);
-      const h=c+.35+roll;O.forEach(o=>open(o,h,o.e===one));t.call(()=>{flash();shake(26);cannons(130);B.forEach((b,i)=>ring(b.x,b.y-40,duo[i]===one?PAL[2]:CREAM,duo[i]===one?5:3))},null,h+.1);
+      const h=c+.35+roll;O.forEach(o=>open(o,h,o.e===one));t.call(()=>{flash();shake(26);cannons(130);window.Snd?.play('hit',.45);window.Snd?.play('clap',.5,2.4);B.forEach((b,i)=>ring(b.x,b.y-40,duo[i]===one?PAL[2]:CREAM,duo[i]===one?5:3))},null,h+.1);
       c=h+.6}
     t.to(sp,{opacity:0,duration:.8},c-.4);
     if(fin){for(let k=1;k<=6;k++)t.call(()=>{burst(gsap.utils.random(200,1720),-30,34,{angle:270,v:26,spread:160,gravity:.75});if(k%2)cannons(40)},null,c+k*.5);t.to(one,{boxShadow:'0 0 90px 24px rgba(255,194,46,.8)',duration:.6,repeat:5,yoyo:true,ease:'sine.inOut'},c+.4)}
@@ -218,6 +222,7 @@ function choreo(kind,q,cue={}){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset
     W.forEach((w,i)=>{put(w,P0[i]);w.classList.remove('gone');gsap.set(w,{autoAlpha:1})});mine.forEach(l=>l.classList.add('shut'));gsap.set(lab,{autoAlpha:1});let left=W.length;cnt.textContent=left;
     gsap.set(sp,{'--cx':'960px','--cy':'540px','--rx':'2200px','--ry':'1500px'});
     const dn=()=>{cnt.textContent=--left;gsap.fromTo(cnt,{scale:1.5},{scale:1,duration:.3,ease:'back.out(3)'})};
+    t.call(()=>window.Snd?.play('boom',.4),null,two?0:.3); // 효과음: 낮은 붐
     if(two)t.call(()=>BG.kick(.9),null,0);
     if(!two)t.from(LN,{x:-70,opacity:0,duration:.42,ease:'back.out(1.6)',stagger:{each:.035,from:'end'}},.3).from(stg('.gp .finl'),{scaleY:0,transformOrigin:'50% 0',duration:.5,ease:'power3.out'},.35)
       .from(stg('.gp .blk'),{y:300,duration:.55,ease:'back.out(1.4)',stagger:.08},.45).from(W,{scale:0,duration:.4,ease:'back.out(2.4)',stagger:.025},.6).from(lab,{opacity:0,y:-20,duration:.35},.6);
@@ -225,7 +230,7 @@ function choreo(kind,q,cue={}){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset
     G.forEach((A,k)=>{const T=Z.at[k],last=k===G.length-1;
       if(last&&two){const y=A.reduce((a,l)=>a+parseFloat(l.style.top),0)/A.length+25,rem=W.filter(w=>!G.slice(0,k).flat().some(l=>l.dataset.n===w.dataset.n));
         spotTo(t,{x:tx+330,y,rx:1200,ry:260+(A.length-1)*40},{duration:.6},Z.spot).to(rem,{keyframes:{rotation:[0,-12,12,-12,12,-8,8,0]},duration:1.3,ease:'none',stagger:.05},Z.spot+.1).to(A,{keyframes:{x:[0,-5,6,-7,8,-8,6,0]},duration:.45,ease:'none'},T-.5)
-         .call(()=>{flash();shake(14)},null,T+1.05).to(sp,{opacity:0,duration:.6},T+1.1)}
+         .call(()=>{flash();shake(14);window.Snd?.play('hit',.45);window.Snd?.play('clap',.48,2.2)},null,T+1.05).to(sp,{opacity:0,duration:.6},T+1.1)}
       else if(last&&G.length>1)t.to(A,{keyframes:{x:[0,-5,6,-7,7,-4,0]},duration:.42,ease:'none'},T-.45);
       A.forEach(l=>gpLane(t,l,W.find(w=>w.dataset.n===l.dataset.n),tx,T,{left:dn,big:last&&two}))});
     const R=Z.repack;after.forEach((w,i)=>t.to(w,{left:P1[i].x,top:P1[i].y,'--d':P1[i].d+'px',duration:.6,ease:'back.out(1.5)'},R));
@@ -245,7 +250,7 @@ function choreo(kind,q,cue={}){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset
     const P0=gpWait(byN.map(num_));byN.forEach((c,i)=>{put(c,P0[i]);c.classList.add('gw');c.classList.remove('first')});B.forEach(b=>{b.classList.add('shut');const v=b.querySelector('.v');v.dataset.s=v.textContent;v.innerHTML=gpReels(parseInt(v.textContent))+'<i>점</i>'});
     gsap.set([...win,...U,...wide],{autoAlpha:0});gsap.set([...t3,...s4,...sub,...NB],{autoAlpha:1});gsap.set(Q,{autoAlpha:1,scale:0});BG.crown([]);
     gsap.set(sp,{'--cx':'960px','--cy':'540px','--rx':'2200px','--ry':'1500px'});
-    t.call(()=>BG.kick(.9),null,0).to([...s4,...sub],{autoAlpha:0,duration:.3},.1);spotTo(t,{x:GP.CX,y:600,rx:860,ry:780},{duration:.8},.2);t.to(Q,{scale:1,duration:.4,ease:'back.out(2.4)',stagger:.06},.4);
+    t.call(()=>BG.kick(.9),null,0).call(()=>window.Snd?.play('boom',.4),null,.2).to([...s4,...sub],{autoAlpha:0,duration:.3},.1);spotTo(t,{x:GP.CX,y:600,rx:860,ry:780},{duration:.8},.2);t.to(Q,{scale:1,duration:.4,ease:'back.out(2.4)',stagger:.06},.4);
     // 남은 이름표가 빠르게 자리를 바꾸며 섞인다
     const slot=[...byN],m=slot.length;let z=Z.h3-1.75;[[0,1],[1,2],[0,2],[0,1],[1,2],[0,2]].forEach(([a,b],i)=>{const du=[.3,.26,.22,.22,.26,.32][i];if(m>3){a=(i*2)%m;b=(i*3+1)%m;if(a===b)b=(b+1)%m}const A=slot[a],E=slot[b],pa=P0[a],pb=P0[b];
       t.to(A,{left:pb.x,duration:du,ease:'power2.inOut'},z).to(E,{left:pa.x,duration:du,ease:'power2.inOut'},z).to(A,{keyframes:{top:[pa.y,pa.y-50,pb.y]},duration:du},z).to(E,{keyframes:{top:[pb.y,pb.y+16,pa.y]},duration:du},z);[slot[a],slot[b]]=[slot[b],slot[a]];z+=du});
@@ -262,7 +267,7 @@ function choreo(kind,q,cue={}){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset
     t.to([...vs,...v1],{autoAlpha:0,scale:.5,duration:.3},P).call(()=>top.forEach(hide),null,P);if(hold)top.forEach(c=>gpHop(t,c,stay.get(c),P+.02,.5));
     t.call(()=>{top.forEach(c=>c.classList.remove('gw'));B.filter(b=>TB.includes(b)).forEach(b=>b.classList.add('spin'))},null,P+.4);if(hold)t.set(Q.filter(q=>!(solo.length&&q.dataset.i==='2')),{autoAlpha:0},P+.45);
     TB.forEach(b=>b.querySelectorAll('.grl b').forEach((e,i)=>t.fromTo(e,{yPercent:0},{immediateRender:false,yPercent:-25,duration:.16+i*.03,ease:'none',repeat:Math.floor(2.8/(.16+i*.03))},P+.4)));
-    const v={k:0};let was=-1;t.to(v,{k:17,duration:2.2,ease:'power2.out',onUpdate(){const k=Math.floor(v.k);if(k===was)return;was=k;top.forEach((c,i)=>setChip(c,pool[(i+k)%pool.length]));if(t.time()<H-.7)gsap.fromTo(top,{scale:1.12},{scale:1,duration:.12})}},P+.45)
+    const v={k:0};let was=-1;t.call(()=>window.Snd?.play('roll',.35,H-P-.45),null,P+.45).to(v,{k:17,duration:2.2,ease:'power2.out',onUpdate(){const k=Math.floor(v.k);if(k===was)return;was=k;top.forEach((c,i)=>setChip(c,pool[(i+k)%pool.length]));if(t.time()<H-.7)gsap.fromTo(top,{scale:1.12},{scale:1,duration:.12})}},P+.45)
      .to(sp,{keyframes:{'--rx':['860px','760px','860px','720px','860px','680px']},duration:2.2,ease:'sine.inOut'},P+.4).to([...TB.filter(b=>!wide.includes(b)),...NB],{keyframes:{x:[0,-5,6,-7,8,-9,9,0]},duration:.5,ease:'none'},P+2.15)
      .call(()=>top.forEach(hide),null,P+2.65).fromTo(top,{scale:1},{immediateRender:false,scale:1.14,duration:.58,ease:'power2.in'},P+2.67)
      // 동시 공개: 실제 조 번호와 색으로 돌아오고, 제 칸 위로 간다(중립 판은 물러나고 넓은 칸은 이때 나타난다)
@@ -270,7 +275,7 @@ function choreo(kind,q,cue={}){if(TL){TL.kill();TL=null}if(shootFx)shootFx.reset
     top.forEach(c=>{const h=home.get(c);t.to(c,{left:h.x,top:h.y,'--d':h.d+'px',duration:.35,ease:'power3.out'},H)});
     t.to(NB.filter(b=>!(solo.length&&b.dataset.i==='2')),{autoAlpha:0,scaleY:.2,transformOrigin:'50% 100%',duration:.2,ease:'power2.in'},H-.16).to(Q,{autoAlpha:0,duration:.1},H-.1).set(wide,{autoAlpha:1},H);if(solo.length)t.set(NB.filter(b=>b.dataset.i==='2'),{autoAlpha:0},Z.h3+.6);
     TB.forEach(b=>flip(b,H-.16,1));
-    t.call(()=>{flash();shake(26);cannons(130);top.forEach(c=>{const o=home.get(c),w=pi(c)===0;ring(o.x,o.y,w?PAL[2]:CREAM,w?5:3)})},null,H+.05)
+    t.call(()=>{flash();shake(26);cannons(130);top.forEach(c=>{const o=home.get(c),w=pi(c)===0;ring(o.x,o.y,w?PAL[2]:CREAM,w?5:3)});window.Snd?.play('fanfare',.5)},null,H+.05).call(()=>window.Snd?.play('cheer',.65,6),null,H+.35)
      .fromTo(U.filter(e=>e.matches('.rays')),{scale:0,autoAlpha:0},{scale:1,autoAlpha:1,duration:1,ease:'expo.out'},H+.05).fromTo(U.filter(e=>e.matches('.gstar')),{scale:0,autoAlpha:0,rotation:-90},{scale:1,autoAlpha:1,rotation:0,duration:.8,ease:'back.out(1.6)'},H+.1)
      .to(sp,{opacity:0,duration:.8},H+.5);
     gpStamp(t,win,H+.45,30);t.call(()=>cue.end?.(),null,H+.8).call(()=>B.forEach(b=>{const e=b.querySelector('.v');e.textContent='';e.innerHTML=e.dataset.s.replace('점','<i>점</i>')}),null,H+1.6);
@@ -389,7 +394,7 @@ const surf=()=>{BG.wave();for(const k of[0,2170])stg('.ball').forEach((e,t)=>e.a
    result.sheet = [{t: 조, v: 칸별 적은 답(가림은 null, 미제출이면 v 자체가 null), r: 칸별 맞힌 정답 번호(-1은 오답)}]. 관리 화면이 첫 번째 누름 때 만들어 보낸다 */
 const PICQ=q=>q?.type==='name'&&!!q.fields?.[0]?.img,SHEETQ=q=>q?.type==='name'; // 사진·그림 문제(PICQ)와 다섯 본부 문제 모두 표로 공개한다
 // 박자(초). admin.html이 showAt·endAt을 이 값으로 잡는다: open은 표가 다 펼쳐지는 시각, hit은 정답 이름이 다 드러나는 시각, tally는 점수 구간이 시작되는 시각
-const SH={open:1.6,tally:6.9},SHB={lit:.03};
+const SH={open:1.6,tally:6.9},SHB={lit:.03,score:.7}; // score: 멈춤 문제(q.hold)에서 채점을 누른 뒤 점수 구간이 시작되는 시각
 // 두 번째 누름의 박자: at[k]는 k번째 정답(열 머리)이 박히는 시각, rest는 남은 칸이 제 모습이 되는 시각, hit은 축포 시각. admin.html이 휴대폰 결과 시각(showAt)을 hit 뒤로 잡는다
 const sheetBeat=q=>{const pic=PICQ(q),n=q.fields.length,at=[...Array(n).keys()].map(k=>pic?.9+k*.6:.5+k*.25),rest=at.at(-1)+.12+(pic?Math.ceil(N/2):N)*SHB.lit;return{at,rest,hit:rest+.2}};
 function sheetHTML(S,q,ans){const L=S.result.sheet||[],B=S.result.board||[],half=Math.ceil(L.length/2),
@@ -425,7 +430,7 @@ function roulFx(t,el){const R=[...el.querySelectorAll('.reel')],st=roulStops(R.l
   R.forEach((r,i)=>{const b=r.querySelector('b'),d=+r.dataset.d,v={k:0},last=i===R.length-1,K=10+i*10+d,roll=(x,du)=>{b.textContent=x;gsap.fromTo(b,{yPercent:-45,opacity:.4},{yPercent:0,opacity:1,duration:du})};let was=-1;
     if(last){const ts=roulTimes(st[i]),M=ts.length,dg=j=>((d-(M-1-j))%10+10)%10;b.textContent=dg(-1);ts.forEach((z,j)=>t.call(()=>roll(dg(j),Math.min(.22,(j?z-ts[j-1]:.08)*.5)),null,z))}
     else{b.textContent='0';t.to(v,{k:K,duration:st[i]-.3,ease:'power1.out',onUpdate(){const x=Math.floor(v.k)%10;if(x!==was){was=x;roll(x,.08)}}},.3)}
-    t.call(()=>{b.textContent=d;r.classList.add('stop');const o=at(r);if(last){flash();shake(22);cannons(90);ring(o.x,o.y,CREAM,3.5)}else{shake(12);ring(o.x,o.y,CREAM,1.6);BG.kick(.6)}},null,st[i])
+    t.call(()=>{b.textContent=d;r.classList.add('stop');const o=at(r);if(last){flash();shake(22);cannons(90);ring(o.x,o.y,CREAM,3.5);window.Snd?.play('hit',.45);window.Snd?.play('clap',.36)}else{shake(12);ring(o.x,o.y,CREAM,1.6);BG.kick(.6)}},null,st[i])
      .fromTo(r,{scale:last?1.35:1.2},{immediateRender:false,scale:1,duration:.6,ease:'elastic.out(1.1,.45)'},st[i]);
     if(last&&R.length>1){spotTo(t,{x:at(r).x,y:zo.y,rx:520,ry:420},{duration:.6},st[i-1]+.2);t.to(r,{keyframes:{x:[0,-6,7,-8,9,-9,0]},duration:.55,ease:'none'},st[i]-.6).to(stg('.spot'),{opacity:0,duration:.6},st[i]+.1)}});
   return st.at(-1)+1.4}
