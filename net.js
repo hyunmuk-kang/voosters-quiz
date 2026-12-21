@@ -8,8 +8,10 @@ const Net=(()=>{let es,args,last=0,off=null,gone=false,seq=0,done=0,prev='';
   // 먼저 보낸 요청의 답이 나중에 도착하면 버리고, 달라진 것이 있을 때만 화면에 알린다
   function take(m,n){if(!args||n<done)return;done=n;last=Date.now();link(true);clock(m.now);if(m.beat)return;
     const k=JSON.stringify({...m,now:0});if(k!==prev){prev=k;args.data(m)}}
+  // 오래된 휴대폰(iOS 16 미만 등)에는 AbortSignal.timeout이 없어 직접 만든다
+  const wait=ms=>{if(AbortSignal.timeout)return AbortSignal.timeout(ms);const c=new AbortController();setTimeout(()=>c.abort(),ms);return c.signal};
   async function call(path,body){
-    const r=await fetch(LOCAL?path:`${SB.url}/rest/v1/rpc/quiz_${path.slice(1)}`,{method:'POST',signal:AbortSignal.timeout(4000),
+    const r=await fetch(LOCAL?path:`${SB.url}/rest/v1/rpc/quiz_${path.slice(1)}`,{method:'POST',signal:wait(4000),
       headers:{'Content-Type':'application/json',...(LOCAL?{}:{apikey:SB.key})},body:JSON.stringify(LOCAL?body:{d:body})});
     if(!LOCAL&&!r.ok)throw Error(r.status);const j=await r.json();return r.ok?j:{...j,status:r.status}}
   async function pull(){if(!args)return;const n=++seq;let m;try{m=await call('/view',{role:args.role,key:args.key})}catch{return}if(!m.error)take(m,n)} // 화면 오류까지 삼키지 않게 통신만 감싼다
