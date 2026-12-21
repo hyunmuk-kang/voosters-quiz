@@ -127,7 +127,7 @@ function draw(m){M=m;const S=m.state;if(!S)return;Snd.on=S.snd!==0;sndUi();const
   if(sfx?.[0]==='closing')Snd.play('cheer',.38,5); // 클로징: 오르골 아래로 잔잔한 박수
   if(s==='answer')after()}
 new ResizeObserver(([e])=>$('stage').style.transform=$('under').style.transform=$('night').style.transform=`scale(${e.contentRect.width/1920})`).observe($('screen'));
-document.addEventListener('keydown',e=>{if(e.key==='f'||e.key==='F')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+document.addEventListener('keydown',e=>{if(e.code==='KeyF'||e.key==='f'||e.key==='F'||e.key==='ㄹ')document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
   if(e.code==='KeyM'&&!e.repeat&&!e.ctrlKey&&!e.metaKey&&!e.altKey){Snd.mute=!Snd.mute;sndUi()}sndWake()}); // M: 무대 PC 비상 소리 끔(왼쪽 아래 🔇). 어느 키든 누르면 소리 잠금이 풀린다
 document.addEventListener('pointerdown',sndWake);
 setInterval(tick,100);Net.connect('stage','',draw);
