@@ -544,5 +544,5 @@ body.night .lob .call{text-shadow:0 2px 12px rgba(7,15,41,.6)}
 .rw.key .ch.tight .b,.box:not(.pre) .rw.key.th .ch .b,.box.pre .rw.key.tf .ch .b{font-size:calc(var(--d,54px)*.68)}
 /* ── 클로징(최종 순위 뒤 마지막 화면): 입장 화면(.lob)과 같은 틀에 마무리 문구와 우승 조 한 줄 ── */
 .lob.clo p{text-shadow:0 2px 12px rgba(7,15,41,.6)}
-.roll.cwin{margin-top:26px;gap:14px;font-size:52px;font-weight:var(--semi);letter-spacing:-.025em;text-shadow:0 2px 12px rgba(7,15,41,.6)}.roll.cwin>span{display:inline;margin:0 8px;font-size:52px;color:var(--c2)}.roll.cwin .b{text-shadow:none}
-.disp .roll.cwin>span{font-family:var(--disp);font-weight:400}
+.roll.cwin{margin-top:26px;gap:14px;font-size:52px;font-weight:var(--semi);letter-spacing:-.025em;text-shadow:0 2px 12px rgba(7,15,41,.6)}.roll.cwin>span:not(.b){display:inline;margin:0 8px;font-size:52px;color:var(--c2)}.roll.cwin .b{text-shadow:none;min-width:84px;height:84px;font-size:46px;color:var(--kt,var(--dark));box-shadow:0 0 0 5px #fff,0 4px 18px rgba(7,15,41,.55)} /* 우승 조 이름표(span.b)는 둘레 글자 규칙에서 뺀다: 예전에는 이름표 글자까지 노랑이 되어 노란 조(3조 등)에서 안 보였다. 이름표에는 흰 테두리 */
+.disp .roll.cwin>span:not(.b){font-family:var(--disp);font-weight:400}

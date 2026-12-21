@@ -224,7 +224,8 @@ function choreo(kind,q,cue={}){window.Snd?.stop();if(TL){TL.kill();TL=null}if(sh
     const dn=()=>{cnt.textContent=--left;gsap.fromTo(cnt,{scale:1.5},{scale:1,duration:.3,ease:'back.out(3)'})};
     t.call(()=>window.Snd?.play('boom',.4),null,two?0:.3); // 효과음: 낮은 붐
     if(two)t.call(()=>BG.kick(.9),null,0);
-    if(!two)t.from(LN,{x:-70,opacity:0,duration:.42,ease:'back.out(1.6)',stagger:{each:.035,from:'end'}},.3).from(stg('.gp .finl'),{scaleY:0,transformOrigin:'50% 0',duration:.5,ease:'power3.out'},.35)
+    // 판 등장 연출은 빼 둔다: 판은 ① 전에 대기 화면(open 0)으로 이미 떠 있다
+    if(false)t.from(LN,{x:-70,opacity:0,duration:.42,ease:'back.out(1.6)',stagger:{each:.035,from:'end'}},.3).from(stg('.gp .finl'),{scaleY:0,transformOrigin:'50% 0',duration:.5,ease:'power3.out'},.35)
       .from(stg('.gp .blk'),{y:300,duration:.55,ease:'back.out(1.4)',stagger:.08},.45).from(W,{scale:0,duration:.4,ease:'back.out(2.4)',stagger:.025},.6).from(lab,{opacity:0,y:-20,duration:.35},.6);
     if(!G.length)gpStamp(t,stg('.gp .stk.none'),.6,-10); // 열 조가 없는 묶음도 아래의 마무리(남은 이름표 정리, ②의 'TOP n')는 그대로 한다
     G.forEach((A,k)=>{const T=Z.at[k],last=k===G.length-1;
@@ -318,10 +319,10 @@ const gpStar=(n,R0,r0)=>'polygon('+[...Array(n*2).keys()].map(i=>{const a=Math.P
 const gpReels=s=>[...String(s)].map(d=>/\d/.test(d)?`<i class="grl" data-d="${d}"><b>${'0123456789'.repeat(4).split('').join('<br>')}</b></i>`:d).join('');
 /* 화면의 기본 모습은 그 묶음이 다 열린 상태다(S.open 1·2·3). 연출이 처음 상태로 돌릴 때 쓰는 것(이번 묶음의 대기석 이름표, 다음 연출에서 사라질 스티커, '?' 자리)은 숨김(gh)으로 함께 그려 둔다.
    돌려주는 값: b(무대), under(요정 캔버스 아래 층: 우승 빛살과 별), fx(연출 이름), crown(왕관 요정 자리) */
-function gpHTML(S){const M=gpModel(S.res.map((r,t)=>S.base[t]+r)),{g,pods}=M,op=Math.min(3,Math.max(1,S.open||1)),ts=a=>a.flat().map(r=>r.t+1),srt=a=>[...a].sort((x,y)=>x-y),tp=srt(ts(g[3])),cur=op<3?ts(g[op]):[],after=op<2?srt([...ts(g[2]),...tp]):tp,before=srt([...after,...cur]),
+function gpHTML(S){const M=gpModel(S.res.map((r,t)=>S.base[t]+r)),{g,pods}=M,z=!S.open,op=Math.min(3,Math.max(1,S.open||1)),ts=a=>a.flat().map(r=>r.t+1),srt=a=>[...a].sort((x,y)=>x-y),tp=srt(ts(g[3])),cur=op<3&&!z?ts(g[op]):[],after=z?srt([...ts(g[1]),...ts(g[2]),...tp]):op<2?srt([...ts(g[2]),...tp]):tp,before=srt([...after,...cur]),
     gh=c=>c?'gh':'',chipH=(p,c,x='')=>`<span class="gch ${c} ${tk(p.t)}" data-n="${p.t}" ${x} style="left:${p.x}px;top:${p.y}px;--d:${p.d}px;--i:${p.t}">${gpChipT(p.t)}</span>`,L=[],top=M.lanes[0],gap=top&&top.r<11?pods.at(-1).s-top.s:0,W1=gpWait(tp),p1=pods[0].teams,one=pods[0].m<2,big3=pods.some(p=>p.i===2&&p.m>4),vx=GP.CX-(big3?130:0); // big3: 3등 칸에 조가 많아 이름표가 높이 쌓일 때는 '1등은?' 대치와 우승 스티커를 왼쪽으로 비킨다
   L.push(`<div class="gk">Voosters Year End Day!</div><img class="glogo" src="${LOGO}" alt="VROONG"><div class="gttl">최종 순위</div>`);
-  M.lanes.forEach((r,i)=>{const h=M.head(r.s);L.push(`<div class="lane ${tk(r.t+1)} ${op>1||r.r>10?'':'shut'} ${i?'':'l1'}" data-n="${r.t+1}" data-r="${r.r}" data-h="${h.toFixed(1)}" style="top:${M.ly(i)}px;--rkw:${M.rkw}px"><span class="rk">${M.tie(r)?'공동 ':''}${r.r}등</span><div class="trk"><div class="gbar" style="width:${(h-4).toFixed(1)}px"></div><span class="tok" style="left:${(h-GP.CW).toFixed(1)}px">${gpChipT(r.t+1)}</span><span class="gsc num" style="left:${(h+14).toFixed(1)}px">${r.s}점</span><i class="lq">?</i><i class="zap"></i></div></div>`)});
+  M.lanes.forEach((r,i)=>{const h=M.head(r.s);L.push(`<div class="lane ${tk(r.t+1)} ${!z&&(op>1||r.r>10)?'':'shut'} ${i?'':'l1'}" data-n="${r.t+1}" data-r="${r.r}" data-h="${h.toFixed(1)}" style="top:${M.ly(i)}px;--rkw:${M.rkw}px"><span class="rk">${M.tie(r)?'공동 ':''}${r.r}등</span><div class="trk"><div class="gbar" style="width:${(h-4).toFixed(1)}px"></div><span class="tok" style="left:${(h-GP.CW).toFixed(1)}px">${gpChipT(r.t+1)}</span><span class="gsc num" style="left:${(h+14).toFixed(1)}px">${r.s}점</span><i class="lq">?</i><i class="zap"></i></div></div>`)});
   L.push('<i class="finl"></i><i class="gbase"></i>');
   if(op>1&&gap>0)L.push(`<span class="stk y s4 ${gh(op>2)}" style="left:${Math.round(M.tx+M.head(top.s)+14+GP.SCW-6)}px;top:${M.ly(0)+25}px">시상대까지 ${gap}점!</span>`);
   // 시상대: 열기 전(①②)에는 언제나 중립 세 칸. ③의 끝 모습은 실제 칸이고, 연출이 처음 상태로 돌릴 때 쓰는 중립 판(nb: 실제 칸이 없는 자리, 넓은 칸이면 세 자리 모두)과 '?' 자리를 숨겨 둔다
@@ -331,11 +332,11 @@ function gpHTML(S){const M=gpModel(S.res.map((r,t)=>S.base[t]+r)),{g,pods}=M,op=
     GPS.forEach((g0,i)=>{if(!pods.some(p=>p.i===i&&!p.wide))L.push(nb(g0,i,'nb gh'));L.push(`<i class="spt gh" data-i="${i}" style="left:${g0.x}px;top:${g0.y}px;--d:${g0.d}px">?</i>`)})}
   if(op<3){L.push(`<div class="wlab ${gh(op>1)}"><span>아직 안 불린 조</span><b>${after.length}</b></div>`);const P0=gpWait(before),P1=gpWait(after);
     before.forEach((t,i)=>{const k=after.indexOf(t);L.push(chipH(k<0?P0[i]:P1[k],k<0?'gw gone gh':'gw'))});
-    if(!g[op].length)L.push(`<span class="stk none" style="left:${GP.X+GP.W/2}px;top:587px">공동 순위로 다음 발표에 함께 공개됩니다</span>`)}
+    if(!z&&!g[op].length)L.push(`<span class="stk none" style="left:${GP.X+GP.W/2}px;top:587px">공동 순위로 다음 발표에 함께 공개됩니다</span>`)}
   if(op>1)L.push(`<span class="stk r t3 ${gh(op>2)}" style="left:${GP.CX}px;top:272px">TOP ${tp.length}</span>${tp.length>10?'':`<p class="wsub ${gh(op>2)}" style="top:${Math.round(Math.max(...W1.map(w=>w.y+w.d/2))+39)}px">이 중에 1등이 있습니다</p>`}`);
   if(op>2){pods.forEach(p=>p.teams.forEach(c=>L.push(chipH(c,'gpc'+(p.i||!one?'':' first'),`data-i="${p.i}"${M.solo&&p.i===2?' data-solo="1"':''}`))));
     L.push(`<span class="stk r v1 gh" style="left:${vx}px;top:270px;font-size:54px">1등은?</span><i class="vs gh" style="left:${vx}px;top:372px;clip-path:${gpStar(12,50,38)}">VS</i><span class="stk r win" style="left:${pods[0].wide?pods[0].x+150:pods[0].x+(big3?-1:1)*(pods[0].w/2+37)}px;top:${pods[0].wide?GP.BOT-pods[0].h+56:Math.round(Math.min(...p1.map(c=>c.y-c.d/2))+2)}px;rotate:${big3?-8:8}deg">${one?'우승!':'공동 우승!'}</span>`)}
-  return{b:`<div class="gp f${op}" data-tx="${M.tx}" data-solo="${M.solo?1:0}" data-vx="${vx-GP.CX}">${L.join('')}</div>`,fx:'fin'+op,under:op>2?`<i class="rays ${tk(p1[0].t)}" style="left:${pods[0].x}px;top:${p1[0].y}px"></i><i class="gstar" style="left:${pods[0].x}px;top:${p1[0].y}px;clip-path:${gpStar(16,50,40)}"></i>`:'',
+  return{b:`<div class="gp f${z?0:op}" data-tx="${M.tx}" data-solo="${M.solo?1:0}" data-vx="${vx-GP.CX}">${L.join('')}</div>`,fx:z?'':'fin'+op,under:op>2?`<i class="rays ${tk(p1[0].t)}" style="left:${pods[0].x}px;top:${p1[0].y}px"></i><i class="gstar" style="left:${pods[0].x}px;top:${p1[0].y}px;clip-path:${gpStar(16,50,40)}"></i>`:'',
     crown:op>2&&p1.length<5?p1.map(c=>({x:c.x,y:c.y-c.d/2-12,k:c.d>150?.92:.8,tm:c.t})):[]}}
 // 연출 도구: 스티커 찍기, 이름표 뛰어들기, 레인 하나 열기
 const gpStamp=(t,el,T,rot=-18)=>t.fromTo(el,{scale:3,rotation:rot,autoAlpha:0},{scale:1,rotation:0,autoAlpha:1,duration:.45,ease:'back.out(1.7)'},T);
